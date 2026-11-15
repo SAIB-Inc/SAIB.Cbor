@@ -409,11 +409,7 @@ namespace SAIB.Cbor.Serialization
             }
             else
             {
-#if NET8_0_OR_GREATER
                 MemoryMarshal.Write(bytes, in value);
-#else
-                MemoryMarshal.Write(bytes, ref value);
-#endif
             }
 
             _bufferWriter.Advance(4);
@@ -437,11 +433,7 @@ namespace SAIB.Cbor.Serialization
             }
             else
             {
-#if NET8_0_OR_GREATER
                 MemoryMarshal.Write(bytes, in value);
-#else
-                MemoryMarshal.Write(bytes, ref value);
-#endif
             }
 
             _bufferWriter.Advance(8);
@@ -466,11 +458,7 @@ namespace SAIB.Cbor.Serialization
             }
             else
             {
-#if NET8_0_OR_GREATER
                 MemoryMarshal.Write(span, in value);
-#else
-                MemoryMarshal.Write(span, ref value);
-#endif
             }
 
             _bufferWriter.Advance(16);

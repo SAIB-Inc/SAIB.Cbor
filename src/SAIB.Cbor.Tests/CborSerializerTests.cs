@@ -77,7 +77,6 @@ namespace SAIB.Cbor.Tests
             TestSimpleObject(obj);
         }
 
-#if !SKIP
         [Fact]
         public async Task DeserializeMultipleFromMemoryStreamAsync()
         {
@@ -93,7 +92,6 @@ namespace SAIB.Cbor.Tests
             object[] obj = await Cbor.DeserializeMultipleAsync(typeof(SimpleObject), stream);
             TestMultipleSimpleObject(obj);
         }
-#endif
 
         [Fact]
         public async Task SerializeToMemoryStreamAsync()

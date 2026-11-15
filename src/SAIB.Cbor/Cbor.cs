@@ -5,7 +5,6 @@ using SAIB.Cbor.Util;
 using System;
 using System.Buffers;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.IO.Pipelines;
 using System.Runtime.CompilerServices;
@@ -32,9 +31,7 @@ namespace SAIB.Cbor
 
             if (task.IsCompletedSuccessfully)
             {
-#pragma warning disable VSTHRD103
                 return new ValueTask<T>(Deserialize(task.Result));
-#pragma warning restore VSTHRD103
             }
 
             return FinishDeserializeAsync(task);
@@ -70,9 +67,7 @@ namespace SAIB.Cbor
 
             if (task.IsCompletedSuccessfully)
             {
-#pragma warning disable VSTHRD103
                 return new ValueTask<object?>(Deserialize(task.Result));
-#pragma warning restore VSTHRD103
             }
 
             return FinishDeserializeAsync(task);
@@ -101,9 +96,7 @@ namespace SAIB.Cbor
 
             if (task.IsCompletedSuccessfully)
             {
-#pragma warning disable VSTHRD103
                 ReadOnlySequence<byte> sequence = task.Result;
-#pragma warning restore VSTHRD103
                 T result = Deserialize<T>(sequence, options);
                 reader.AdvanceTo(sequence.End);
                 return new ValueTask<T>(result);
@@ -131,9 +124,7 @@ namespace SAIB.Cbor
 
             if (task.IsCompletedSuccessfully)
             {
-#pragma warning disable VSTHRD103
                 ReadOnlySequence<byte> sequence = task.Result;
-#pragma warning restore VSTHRD103
                 object? result = Cbor.Deserialize(objectType, sequence, options);
                 reader.AdvanceTo(sequence.End);
                 return new ValueTask<object?>(result);
@@ -166,9 +157,7 @@ namespace SAIB.Cbor
 
             if (task.IsCompletedSuccessfully)
             {
-#pragma warning disable VSTHRD103
                 return new ValueTask<T[]>(DeserializeMultiple(task.Result));
-#pragma warning restore VSTHRD103
             }
 
             return FinishDeserializeAsync(task);
@@ -211,9 +200,7 @@ namespace SAIB.Cbor
 
             if (task.IsCompletedSuccessfully)
             {
-#pragma warning disable VSTHRD103
                 return new ValueTask<object[]>(DeserializeMultiple(task.Result));
-#pragma warning restore VSTHRD103
             }
 
             return FinishDeserializeMultipleAsync(task);
@@ -249,9 +236,7 @@ namespace SAIB.Cbor
 
             if (task.IsCompletedSuccessfully)
             {
-#pragma warning disable VSTHRD103
                 ReadOnlySequence<byte> sequence = task.Result;
-#pragma warning restore VSTHRD103
                 T[] result = DeserializeMultiple<T>(sequence, options);
                 reader.AdvanceTo(sequence.End);
                 return new ValueTask<T[]>(result);
@@ -279,9 +264,7 @@ namespace SAIB.Cbor
 
             if (task.IsCompletedSuccessfully)
             {
-#pragma warning disable VSTHRD103
                 ReadOnlySequence<byte> sequence = task.Result;
-#pragma warning restore VSTHRD103
                 object[] result = Cbor.DeserializeMultiple(objectType, sequence, options);
                 reader.AdvanceTo(sequence.End);
                 return new ValueTask<object[]>(result);
@@ -428,7 +411,6 @@ namespace SAIB.Cbor
         /// <param name="options">The options used to deserialize the object. If this is null, default options will be used.</param>
         /// <returns>The deserialized anonymous type from the CBOR buffer.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "<Pending>")]
         public static T DeserializeAnonymousType<T>(
             ReadOnlySpan<byte> buffer, T anonymousTypeObject, CborOptions? options = null)
         {

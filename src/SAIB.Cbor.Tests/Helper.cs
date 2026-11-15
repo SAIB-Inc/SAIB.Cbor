@@ -16,6 +16,13 @@ namespace SAIB.Cbor.Tests
 {
     public static class Helper
     {
+        // Attributes cannot contain decimal literals. Keep the exact decimal value
+        // instead of asking the test runner to coerce a binary floating-point value.
+        public static TheoryData<string, decimal, Type> DecimalData => new TheoryData<string, decimal, Type>
+        {
+            { "FC00013D2B9C2D125A0000000000080000", 3487324.89798234m, null }
+        };
+
         public static T Read<T>(string hexBuffer, CborOptions options = null)
         {
             options = options ?? CborOptions.Default;

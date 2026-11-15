@@ -196,6 +196,7 @@ namespace SAIB.Cbor.Tests
         public Guid Guid { get; set; }
     }
     
+#nullable enable annotations
     public class RecursiveStructure
     {
         public string Name { get; set; } = string.Empty;

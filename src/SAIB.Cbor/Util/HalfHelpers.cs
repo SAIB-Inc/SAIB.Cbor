@@ -14,61 +14,37 @@ namespace SAIB.Cbor.Util
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Half ReadHalf(ReadOnlySpan<byte> source)
         {
-#if NET6_0_OR_GREATER
             return BinaryPrimitives.ReadHalfBigEndian(source);
-#else
-            return UInt16BitsToHalf(BinaryPrimitives.ReadUInt16BigEndian(source));
-#endif
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void WriteHalf(Span<byte> destination, Half value)
         {
-#if NET6_0_OR_GREATER
             BinaryPrimitives.WriteHalfBigEndian(destination, value);
-#else
-            BinaryPrimitives.WriteUInt16BigEndian(destination, HalfToUInt16Bits(value));
-#endif
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static unsafe ushort HalfToUInt16Bits(Half value)
+        public static ushort HalfToUInt16Bits(Half value)
         {
-#if NET6_0_OR_GREATER
             return BitConverter.HalfToUInt16Bits(value);
-#else
-            return *((ushort*)&value);
-#endif
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static unsafe Half UInt16BitsToHalf(ushort value)
+        public static Half UInt16BitsToHalf(ushort value)
         {
-#if NET6_0_OR_GREATER
             return BitConverter.UInt16BitsToHalf(value);
-#else
-            return *(Half*)&value;
-#endif
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static unsafe int SingleToInt32Bits(float value)
+        public static int SingleToInt32Bits(float value)
         {
-#if NET5_0_OR_GREATER
             return BitConverter.SingleToInt32Bits(value);
-#else
-            return *((int*)&value);
-#endif
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static unsafe float Int32BitsToSingle(int value)
+        public static float Int32BitsToSingle(int value)
         {
-#if NET5_0_OR_GREATER
             return BitConverter.Int32BitsToSingle(value);
-#else
-            return *((float*)&value);
-#endif
         }
 
         /// <summary>

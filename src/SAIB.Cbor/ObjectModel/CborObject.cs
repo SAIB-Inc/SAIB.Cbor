@@ -155,11 +155,7 @@ namespace SAIB.Cbor.ObjectModel
             return _pairs.Remove(key);
         }
 
-#if NETSTANDARD2_0
-        public bool TryGetValue(CborValue key, [NotNullWhen(true)] out CborValue value)
-#else
         public bool TryGetValue(CborValue key, [NotNullWhen(true)] out CborValue? value)
-#endif
         {
             if (!_pairs.TryGetValue(key, out CborValue? result))
             {

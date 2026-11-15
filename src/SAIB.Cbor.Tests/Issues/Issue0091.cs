@@ -1,6 +1,4 @@
-﻿#if NET6_0_OR_GREATER
-
-using SAIB.Cbor.Attributes;
+﻿using SAIB.Cbor.Attributes;
 using SAIB.Cbor.Serialization.Conventions;
 using System;
 using System.Globalization;
@@ -37,5 +35,3 @@ namespace SAIB.Cbor.Tests.Issues
         }
     }
 }
-
-#endif

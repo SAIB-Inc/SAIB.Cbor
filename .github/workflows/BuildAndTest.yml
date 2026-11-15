@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "src/**"
+      - "global.json"
       - ".github/workflows/**"
     branches:
       - "**"
@@ -12,6 +13,7 @@ on:
   pull_request:
     paths:
       - "src/**"
+      - "global.json"
       - ".github/workflows/**"
     branches:
       - "**"
@@ -24,18 +26,15 @@ jobs:
 
     steps:
       - name: checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: setup .NET
-        uses: actions/setup-dotnet@v1
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: |
-            8.0.x
-            9.0.x
-            10.0.x
+          global-json-file: global.json
 
       - name: build
-        run: dotnet build -c Release src/SAIB.Cbor
+        run: dotnet build -c Release -m:8 -warnaserror src/SAIB.Cbor
 
       - name: test
-        run: dotnet test -c Release src/SAIB.Cbor.Tests
+        run: dotnet test -c Release -m:8 -warnaserror src/SAIB.Cbor.Tests

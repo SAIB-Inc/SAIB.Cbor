@@ -212,7 +212,7 @@ namespace SAIB.Cbor.Tests
         }
 
         [Theory]
-        [InlineData("FC00013D2B9C2D125A0000000000080000", 3487324.89798234, null)]
+        [MemberData(nameof(Helper.DecimalData), MemberType = typeof(Helper))]
         public void WriteDecimal(string hexBuffer, decimal value, Type expectedExceptionType)
         {
             Helper.TestWrite(nameof(CborWriter.WriteDecimal), value, hexBuffer, expectedExceptionType);

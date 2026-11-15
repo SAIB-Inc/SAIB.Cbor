@@ -4,14 +4,11 @@ High-performance [CBOR](https://cbor.io/) serialization framework for .Net (C#)
 Fork of [Dahomey.Cbor](https://github.com/dahomey-technologies/Dahomey.Cbor) by Dahomey Technologies.
 
 [![Nuget (with prereleases)](https://img.shields.io/nuget/vpre/SAIB.Cbor)](https://www.nuget.org/packages/SAIB.Cbor)
-[![](https://github.com/SAIB-Inc/Dahomey.Cbor/actions/workflows/BuildAndTest.yml/badge.svg)](https://github.com/SAIB-Inc/Dahomey.Cbor/actions/workflows/BuildAndTest.yml)
+[![](https://github.com/SAIB-Inc/SAIB.Cbor/actions/workflows/BuildAndTest.yml/badge.svg)](https://github.com/SAIB-Inc/SAIB.Cbor/actions/workflows/BuildAndTest.yml)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ## Supported .NET versions
-* .NET Standard 2.0
-* .NET 8.0
-* .NET 9.0
-* .NET 10.0
+* .NET 11.0 (`net11.0`) — SAIB.Cbor 3.0.0
 
 ## Features
 * Serialization/Deserialization from/to Streams, byte buffer
@@ -98,7 +95,7 @@ await Cbor.SerializeAsync(cborObject, stream);
 
 If you need to write a customer converter for a specific class, you can inherit a custom converter class for CborConverterBase<T>.
 An example can be found here:
-https://github.com/SAIB-Inc/Dahomey.Cbor/blob/master/src/SAIB.Cbor.Tests/GuidConverter.cs
+https://github.com/SAIB-Inc/SAIB.Cbor/blob/master/src/SAIB.Cbor.Tests/GuidConverter.cs
 
 Then you can register you custom converter in 3 ways.
 
