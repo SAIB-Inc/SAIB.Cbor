@@ -34,7 +34,7 @@ jobs:
           global-json-file: global.json
 
       - name: build
-        run: dotnet build -c Release -m:8 -warnaserror src/SAIB.Cbor
+        run: dotnet build -c Release -m:8 -warnaserror src/SAIB.Cbor.sln
 
       - name: test
-        run: dotnet test -c Release -m:8 -warnaserror src/SAIB.Cbor.Tests
+        run: dotnet test --project src/SAIB.Cbor.Tests -c Release --no-build --no-restore --max-parallel-test-modules 8 --coverlet --results-directory src/SAIB.Cbor.Tests/bin/TestResults

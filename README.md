@@ -41,6 +41,17 @@ https://www.nuget.org/packages/SAIB.Cbor/
   1. `dotnet restore`
   2. `dotnet pack -c Release`
 
+## Tests
+
+Build and run the xUnit v3 suite with the .NET 11 SDK and Microsoft.Testing.Platform:
+
+```sh
+dotnet build src/SAIB.Cbor.sln -c Release -m:8 -warnaserror
+dotnet test --project src/SAIB.Cbor.Tests -c Release --no-build --no-restore --max-parallel-test-modules 8 --coverlet --results-directory src/SAIB.Cbor.Tests/bin/TestResults
+```
+
+Coverage reports are written to the results directory. To select tests, add `--filter-class SAIB.Cbor.Tests.CborReaderTests`. Tests run through Microsoft.Testing.Platform with `dotnet test` or the test executable.
+
 ## How to use SAIB.Cbor
 ### Deserialization
 
