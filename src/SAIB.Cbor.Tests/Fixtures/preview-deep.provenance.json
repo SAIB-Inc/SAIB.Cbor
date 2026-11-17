@@ -1,0 +1,25 @@
+{
+  "network": "preview",
+  "transactionHash": "8a1caea014ac2c5f149467b47f17de7925df0824f281fedc205860dad804112a",
+  "blockHash": "c6ce58758d3634f06056c05a9425cacc07ae7581192f28ef7e15afe47e4b5dbb",
+  "slot": 122726746,
+  "bytes": 884,
+  "sha256": "2d672883baaa73c0231b4d7841ba77df53ce386a4d4676d0a5270c68b82d9a59",
+  "source": {
+    "name": "Cardano preview chain, fetched read-only without credentials via the public Koios API",
+    "url": "https://preview.koios.rest/api/v1/tx_cbor",
+    "method": "POST",
+    "request": {
+      "_tx_hashes": [
+        "8a1caea014ac2c5f149467b47f17de7925df0824f281fedc205860dad804112a"
+      ]
+    },
+    "httpStatus": 200,
+    "fetchedUtc": "2026-11-17T09:20:06.081122+00:00",
+    "authentication": "none"
+  },
+  "licence": "Public Cardano preview blockchain transaction data; no licence is asserted by this fixture. Read-only public API retrieval for regression testing.",
+  "expectedDepth": 504,
+  "chainLocationSource": "Public Koios preview /api/v1/tx_cbor response fields block_hash and absolute_slot",
+  "transactionIdCheck": "Blake2b-256 of the transaction body's original CBOR equals 8a1caea014ac2c5f149467b47f17de7925df0824f281fedc205860dad804112a"
+}

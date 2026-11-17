@@ -272,7 +272,11 @@ namespace SAIB.Cbor.Tests
             {
                 CborWriter writer = new CborWriter(bufferWriter);
                 MethodInfo method = typeof(CborWriter).GetMethod(methodName, new[] { typeof(T) });
-                CreateMethodFunctor<CborWriterFunctor<T>>(method)(writer, value);
+                var write = CreateMethodFunctor<CborWriterFunctor<T>>(method);
+                write(writer, value);
+                var counter = new CountingBufferWriter();
+                write(new CborWriter(counter), value);
+                Assert.Equal((long)bufferWriter.WrittenSpan.Length, counter.WrittenCount);
                 return BitConverter.ToString(bufferWriter.WrittenSpan.ToArray()).Replace("-", "");
             }
         }

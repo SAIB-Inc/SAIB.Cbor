@@ -74,6 +74,7 @@ namespace SAIB.Cbor.Serialization
     {
         private const int CHUNK_SIZE = 1024;
         private const byte INDEFINITE_LENGTH = 31;
+        private const int DEFAULT_MAX_SKIP_DEPTH = int.MaxValue;
         private const int SCRATCH_BUFFER_SIZE = 16; // This is enough for storing decimal bytes
 
         private ReadOnlySpan<byte> _buffer;
@@ -1055,139 +1056,148 @@ namespace SAIB.Cbor.Serialization
             }
         }
 
+        private struct SkipFrame
+        {
+            public long Remaining;
+            public CborMajorType MajorType;
+            public bool ExpectingValue;
+        }
+
+        /// <summary>Skips one data item without a default nesting limit.</summary>
+        /// <remarks>
+        /// Use <see cref="SkipDataItem(int)"/> to impose a limit. Compared with 3.0.0,
+        /// malformed breaks and reserved primitive headers 0xFD/0xFE are rejected;
+        /// nested tags, simple-value payloads and indefinite text strings are skipped correctly.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void SkipDataItem()
         {
-            SkipSemanticTag();
+            SkipDataItem(DEFAULT_MAX_SKIP_DEPTH);
+        }
 
-            CborReaderHeader header = GetHeader();
+        /// <summary>
+        /// Skips one data item without recursion. Arrays, maps, tags and indefinite
+        /// strings consume depth; scalars have depth zero.
+        /// </summary>
+        /// <remarks>
+        /// The parameterless overload is unbounded. Malformed breaks and reserved
+        /// primitive headers 0xFD/0xFE are rejected; root-break cursor consumption is preserved.
+        /// </remarks>
+        [SkipLocalsInit]
+        public void SkipDataItem(int maxDepth)
+        {
+            if (maxDepth < 0)
+                throw new ArgumentOutOfRangeException(nameof(maxDepth));
 
-            switch (header.MajorType)
+            Span<SkipFrame> frames = stackalloc SkipFrame[(int)Math.Min((long)maxDepth + 1, 32)];
+            frames[0] = new SkipFrame { Remaining = 1, MajorType = CborMajorType.SemanticTag };
+            SkipFrame[]? rented = null;
+            int depth = 0;
+            try
             {
-                case CborMajorType.PositiveInteger:
-                case CborMajorType.NegativeInteger:
-                    ReadInteger();
-                    break;
-
-                case CborMajorType.ByteString:
-                case CborMajorType.TextString:
-                    SkipSizeAndBytes();
-                    break;
-
-                case CborMajorType.Array:
-                    SkipArray();
-                    break;
-
-                case CborMajorType.Map:
-                    SkipMap();
-                    break;
-
-                case CborMajorType.SemanticTag:
-                    // Impossible - already skipped
-                    break;
-
-                case CborMajorType.Primitive:
-                    switch (header.Primitive)
+                while (depth >= 0)
+                {
+                    ref SkipFrame frame = ref frames[depth];
+                    if (frame.Remaining == 0)
                     {
-                        case CborPrimitive.False:
-                        case CborPrimitive.True:
-                        case CborPrimitive.Null:
-                        case CborPrimitive.Undefined:
-                        case CborPrimitive.SimpleValue:
-                        case CborPrimitive.Break:
-                            _state = CborReaderState.Data;
-                            break;
-
-                        case CborPrimitive.HalfFloat:
-                            Advance(2);
-                            break;
-
-                        case CborPrimitive.SingleFloat:
-                            Advance(4);
-                            break;
-
-                        case CborPrimitive.DoubleFloat:
-                            Advance(8);
-                            break;
-
-                        case CborPrimitive.DecimalFloat:
-                            Advance(16);
-                            break;
+                        if (depth > 0 && frame.MajorType != CborMajorType.SemanticTag)
+                            _state = CborReaderState.Start;
+                        depth--;
+                        continue;
                     }
-                    break;
-            }
-        }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private void SkipSizeAndBytes()
-        {
-            int size = ReadSize();
+                    CborReaderHeader header = GetHeader();
+                    if (header.MajorType == CborMajorType.Primitive && header.Primitive == CborPrimitive.Break)
+                    {
+                        if (depth == 0)
+                        {
+                            _state = CborReaderState.Data;
+                            return;
+                        }
+                        if (frame.Remaining >= 0 || frame.ExpectingValue)
+                            ThrowCbor("Unexpected break");
+                        _state = CborReaderState.Start;
+                        depth--;
+                        continue;
+                    }
+                    if ((frame.MajorType == CborMajorType.ByteString || frame.MajorType == CborMajorType.TextString)
+                        && (header.MajorType != frame.MajorType || header.AdditionalValue == INDEFINITE_LENGTH))
+                        ThrowCbor("Invalid indefinite-length string chunk");
 
-            if (size == -1)
-            {
-                SkipIndefiniteByteString();
-                return;
-            }
+                    if (frame.Remaining > 0)
+                        frame.Remaining--;
+                    else if (frame.MajorType == CborMajorType.Map)
+                        frame.ExpectingValue = !frame.ExpectingValue;
 
-            ExpectLength(size);
-            Advance(size);
-        }
+                    long children;
+                    switch (header.MajorType)
+                    {
+                        case CborMajorType.PositiveInteger:
+                        case CborMajorType.NegativeInteger:
+                            ReadInteger();
+                            continue;
+                        case CborMajorType.ByteString:
+                        case CborMajorType.TextString:
+                            int length = ReadSize();
+                            if (length >= 0)
+                            {
+                                ExpectLength(length);
+                                Advance(length);
+                                continue;
+                            }
+                            children = -1;
+                            break;
+                        case CborMajorType.Array:
+                        case CborMajorType.Map:
+                            int size = ReadSize();
+                            children = size < 0 ? -1 : (long)size * (header.MajorType == CborMajorType.Map ? 2 : 1);
+                            break;
+                        case CborMajorType.SemanticTag:
+                            ReadInteger();
+                            children = 1;
+                            break;
+                        case CborMajorType.Primitive:
+                            if (header.AdditionalValue < (byte)CborPrimitive.SimpleValue)
+                            {
+                                _state = CborReaderState.Data;
+                                continue;
+                            }
+                            int payloadSize = header.Primitive switch
+                            {
+                                CborPrimitive.SimpleValue => 1,
+                                CborPrimitive.HalfFloat => 2,
+                                CborPrimitive.SingleFloat => 4,
+                                CborPrimitive.DoubleFloat => 8,
+                                CborPrimitive.DecimalFloat => 16,
+                                _ => throw BuildException("Primitive not supported")
+                            };
+                            ExpectLength(payloadSize);
+                            Advance(payloadSize);
+                            continue;
+                        default:
+                            throw BuildException("Major type not supported");
+                    }
 
-        private void SkipIndefiniteByteString()
-        {
-            while (true)
-            {
-                ExpectLength(1);
-                byte peek = GetBytes(1)[0];
-
-                if (peek == 0xFF)
-                {
-                    Advance(1);
-                    break;
+                    if (depth == maxDepth)
+                        ThrowCbor("Maximum nesting depth exceeded");
+                    if (depth + 1 == frames.Length)
+                    {
+                        int capacity = checked((int)Math.Min((long)frames.Length * 2, (long)maxDepth + 1));
+                        SkipFrame[] next = ArrayPool<SkipFrame>.Shared.Rent(capacity);
+                        frames.CopyTo(next);
+                        if (rented != null)
+                            ArrayPool<SkipFrame>.Shared.Return(rented);
+                        rented = next;
+                        frames = next;
+                    }
+                    frames[++depth] = new SkipFrame { Remaining = children, MajorType = header.MajorType };
                 }
-
-                Expect(CborMajorType.ByteString);
-                int chunkSize = ReadSize();
-
-                if (chunkSize == -1)
-                {
-                    ThrowCbor("Nested indefinite-length byte string is not allowed");
-                }
-
-                ExpectLength(chunkSize);
-                Advance(chunkSize);
             }
-
-            _state = CborReaderState.Start;
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private void SkipArray()
-        {
-            int size = ReadSize();
-
-            while (size > 0 || size < 0 && GetCurrentDataItemType() != CborDataItemType.Break)
+            finally
             {
-                SkipDataItem();
-                size--;
+                if (rented != null)
+                    ArrayPool<SkipFrame>.Shared.Return(rented);
             }
-
-            _state = CborReaderState.Start;
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private void SkipMap()
-        {
-            int size = ReadSize();
-
-            while (size > 0 || size < 0 && GetCurrentDataItemType() != CborDataItemType.Break)
-            {
-                SkipDataItem();
-                SkipDataItem();
-                size--;
-            }
-
-            _state = CborReaderState.Start;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1281,7 +1291,7 @@ namespace SAIB.Cbor.Serialization
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public CborException BuildException(string message)
         {
-            return new CborException($"[{_currentPos}] {message}");
+            return new CborException($"[{_currentPos}] {message}", _currentPos);
         }
 
         private void ThrowCbor(string message)
