@@ -112,7 +112,7 @@ namespace SAIB.Cbor.Tests
             using ShortReadMemoryStream stream = new ShortReadMemoryStream(bytes);
             stream.Position = initialPosition;
 
-            using IMemoryOwner<byte> memory = await stream.ReadAsync(1);
+            using IMemoryOwner<byte> memory = await stream.ReadAsync(1, cancellationToken: TestContext.Current.CancellationToken);
 
             Assert.Equal(Math.Max(stream.Length, initialPosition), stream.Position);
             int remainingLength = Math.Max(0, bytes.Length - initialPosition);
@@ -124,7 +124,7 @@ namespace SAIB.Cbor.Tests
         {
             using PrematureEofMemoryStream stream = new PrematureEofMemoryStream(new byte[] { 1, 2, 3 });
 
-            await Assert.ThrowsAsync<EndOfStreamException>(() => ReadAndDisposeAsync(stream));
+            await Assert.ThrowsAsync<EndOfStreamException>(() => ReadAndDisposeAsync(stream, cancellationToken: TestContext.Current.CancellationToken));
 
             Assert.Equal(3L, stream.Position);
             Assert.Equal(4L, stream.Length);
@@ -157,7 +157,7 @@ namespace SAIB.Cbor.Tests
             IOException expected = new IOException("The seekable stream read failed.");
             using ThrowingMemoryStream stream = new ThrowingMemoryStream(new byte[] { 1, 2, 3 }, expected, throwAfterPartialRead);
 
-            IOException actual = await Assert.ThrowsAsync<IOException>(() => ReadAndDisposeAsync(stream));
+            IOException actual = await Assert.ThrowsAsync<IOException>(() => ReadAndDisposeAsync(stream, cancellationToken: TestContext.Current.CancellationToken));
 
             Assert.Same(expected, actual);
             Assert.Equal(throwAfterPartialRead ? 1L : 0L, stream.Position);
@@ -179,7 +179,7 @@ namespace SAIB.Cbor.Tests
             using ShortReadMemoryStream stream = new ShortReadMemoryStream(bytes);
             stream.Position = initialPosition;
 
-            AsyncReadResult result = await stream.ReadAndGivePreciseLengthAsync(1);
+            AsyncReadResult result = await stream.ReadAndGivePreciseLengthAsync(1, cancellationToken: TestContext.Current.CancellationToken);
             using IMemoryOwner<byte> memory = result.MemoryOwner;
 
             Assert.NotNull(memory);
@@ -200,12 +200,12 @@ namespace SAIB.Cbor.Tests
 
             if (runtimeType)
             {
-                object[] actual = await Cbor.DeserializeMultipleAsync(typeof(int), stream);
+                object[] actual = await Cbor.DeserializeMultipleAsync(typeof(int), stream, token: TestContext.Current.CancellationToken);
                 Assert.Equal(new object[] { 0, 1024 }, actual);
             }
             else
             {
-                int[] actual = await Cbor.DeserializeMultipleAsync<int>(stream);
+                int[] actual = await Cbor.DeserializeMultipleAsync<int>(stream, token: TestContext.Current.CancellationToken);
                 Assert.Equal(new int[] { 0, 1024 }, actual);
             }
 
@@ -217,7 +217,7 @@ namespace SAIB.Cbor.Tests
         {
             using PrematureEofMemoryStream stream = new PrematureEofMemoryStream(new byte[] { 1, 2, 3 });
 
-            await Assert.ThrowsAsync<EndOfStreamException>(() => ReadPreciseAndDisposeAsync(stream));
+            await Assert.ThrowsAsync<EndOfStreamException>(() => ReadPreciseAndDisposeAsync(stream, cancellationToken: TestContext.Current.CancellationToken));
 
             Assert.Equal(3L, stream.Position);
             Assert.Equal(4L, stream.Length);
@@ -250,7 +250,7 @@ namespace SAIB.Cbor.Tests
             IOException expected = new IOException("The seekable precise-length stream read failed.");
             using ThrowingMemoryStream stream = new ThrowingMemoryStream(new byte[] { 1, 2, 3 }, expected, throwAfterPartialRead);
 
-            IOException actual = await Assert.ThrowsAsync<IOException>(() => ReadPreciseAndDisposeAsync(stream));
+            IOException actual = await Assert.ThrowsAsync<IOException>(() => ReadPreciseAndDisposeAsync(stream, cancellationToken: TestContext.Current.CancellationToken));
 
             Assert.Same(expected, actual);
             Assert.Equal(throwAfterPartialRead ? 1L : 0L, stream.Position);
@@ -270,7 +270,7 @@ namespace SAIB.Cbor.Tests
         {
             byte[] buffer = Enumerable.Range(0, bufferLength).Select(i => (byte)i).ToArray();
             NoSeekStream stream = new NoSeekStream(buffer.AsMemory());
-            IMemoryOwner<byte> memory = await stream.ReadAsync(hintSize);
+            IMemoryOwner<byte> memory = await stream.ReadAsync(hintSize, cancellationToken: TestContext.Current.CancellationToken);
 
             Assert.True(memory.Memory.Length > bufferLength);
             Assert.Equal(memory.Memory.Span.Slice(0, bufferLength).ToArray(), buffer);
@@ -286,7 +286,7 @@ namespace SAIB.Cbor.Tests
         {
             byte[] buffer = Enumerable.Range(0, bufferLength).Select(i => (byte)i).ToArray();
             NoSeekStream stream = new NoSeekStream(buffer.AsMemory());
-            AsyncReadResult result = await stream.ReadAndGivePreciseLengthAsync(hintSize);
+            AsyncReadResult result = await stream.ReadAndGivePreciseLengthAsync(hintSize, cancellationToken: TestContext.Current.CancellationToken);
 
             Assert.True(result.MemoryOwner.Memory.Length > bufferLength);
             Assert.Equal(result.MemoryOwner.Memory.Span.Slice(0, bufferLength).ToArray(), buffer);

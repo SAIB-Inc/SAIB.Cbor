@@ -25,11 +25,11 @@ namespace SAIB.Cbor.Tests
 
             for (var i = 0; i < count; i++)
             {
-                var result = await Cbor.ReadNextItemAsync<int?>(pipeReader);
+                var result = await Cbor.ReadNextItemAsync<int?>(pipeReader, cancellationToken: TestContext.Current.CancellationToken);
                 Assert.Equal(i, result);
             }
 
-            var last = await Cbor.ReadNextItemAsync<int?>(pipeReader);
+            var last = await Cbor.ReadNextItemAsync<int?>(pipeReader, cancellationToken: TestContext.Current.CancellationToken);
             Assert.Null(last);
         }
 
@@ -49,11 +49,11 @@ namespace SAIB.Cbor.Tests
 
             for (var i = 0; i < count; i++)
             {
-                var result = await Cbor.ReadNextItemAsync<int?>(pipeReader);
+                var result = await Cbor.ReadNextItemAsync<int?>(pipeReader, cancellationToken: TestContext.Current.CancellationToken);
                 Assert.Equal(i, result);
             }
 
-            var last = await Cbor.ReadNextItemAsync<int?>(pipeReader);
+            var last = await Cbor.ReadNextItemAsync<int?>(pipeReader, cancellationToken: TestContext.Current.CancellationToken);
             Assert.Null(last);
         }
 

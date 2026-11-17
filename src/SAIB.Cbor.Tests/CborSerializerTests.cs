@@ -65,7 +65,7 @@ namespace SAIB.Cbor.Tests
         public async Task DeserializeFromMemoryStreamAsync()
         {
             MemoryStream stream = new MemoryStream(SimpleObjectHexBuffer.HexToBytes());
-            SimpleObject obj = await Cbor.DeserializeAsync<SimpleObject>(stream);
+            SimpleObject obj = await Cbor.DeserializeAsync<SimpleObject>(stream, token: TestContext.Current.CancellationToken);
             TestSimpleObject(obj);
         }
 
@@ -73,7 +73,7 @@ namespace SAIB.Cbor.Tests
         public async Task DeserializeObjectFromMemoryStreamAsync()
         {
             MemoryStream stream = new MemoryStream(SimpleObjectHexBuffer.HexToBytes());
-            SimpleObject obj = (SimpleObject)await Cbor.DeserializeAsync(typeof(SimpleObject), stream);
+            SimpleObject obj = (SimpleObject)await Cbor.DeserializeAsync(typeof(SimpleObject), stream, token: TestContext.Current.CancellationToken);
             TestSimpleObject(obj);
         }
 
@@ -81,7 +81,7 @@ namespace SAIB.Cbor.Tests
         public async Task DeserializeMultipleFromMemoryStreamAsync()
         {
             MemoryStream stream = new MemoryStream(MultipleSimpleObjectHexBuffer.HexToBytes());
-            SimpleObject[] obj = await Cbor.DeserializeMultipleAsync<SimpleObject>(stream);
+            SimpleObject[] obj = await Cbor.DeserializeMultipleAsync<SimpleObject>(stream, token: TestContext.Current.CancellationToken);
             TestMultipleSimpleObject(obj);
         }
 
@@ -89,7 +89,7 @@ namespace SAIB.Cbor.Tests
         public async Task DeserializeMultipleObjectFromMemoryStreamAsync()
         {
             MemoryStream stream = new MemoryStream(MultipleSimpleObjectHexBuffer.HexToBytes());
-            object[] obj = await Cbor.DeserializeMultipleAsync(typeof(SimpleObject), stream);
+            object[] obj = await Cbor.DeserializeMultipleAsync(typeof(SimpleObject), stream, token: TestContext.Current.CancellationToken);
             TestMultipleSimpleObject(obj);
         }
 
@@ -97,7 +97,7 @@ namespace SAIB.Cbor.Tests
         public async Task SerializeToMemoryStreamAsync()
         {
             MemoryStream stream = new MemoryStream();
-            await Cbor.SerializeAsync(SimpleObject, stream, Options);
+            await Cbor.SerializeAsync(SimpleObject, stream, Options, token: TestContext.Current.CancellationToken);
             TestBuffer(stream.ToArray());
         }
 
@@ -105,7 +105,7 @@ namespace SAIB.Cbor.Tests
         public async Task SerializeObjectToMemoryStreamAsync()
         {
             MemoryStream stream = new MemoryStream();
-            await Cbor.SerializeAsync(SimpleObject, typeof(SimpleObject), stream, Options);
+            await Cbor.SerializeAsync(SimpleObject, typeof(SimpleObject), stream, Options, token: TestContext.Current.CancellationToken);
             TestBuffer(stream.ToArray());
         }
 
@@ -113,7 +113,7 @@ namespace SAIB.Cbor.Tests
         public async Task SerializeMultipleToMemoryStreamAsync()
         {
             MemoryStream stream = new MemoryStream();
-            await Cbor.SerializeMultipleAsync(SimpleObjectArray, stream, Options);
+            await Cbor.SerializeMultipleAsync(SimpleObjectArray, stream, Options, token: TestContext.Current.CancellationToken);
             TestMultipleBuffer(stream.ToArray());
         }
 
@@ -121,7 +121,7 @@ namespace SAIB.Cbor.Tests
         public async Task SerializeMultipleObjectToMemoryStreamAsync()
         {
             MemoryStream stream = new MemoryStream();
-            await Cbor.SerializeMultipleAsync(SimpleObjectArray, typeof(SimpleObject), stream, Options);
+            await Cbor.SerializeMultipleAsync(SimpleObjectArray, typeof(SimpleObject), stream, Options, token: TestContext.Current.CancellationToken);
             TestMultipleBuffer(stream.ToArray());
         }
 
@@ -135,7 +135,7 @@ namespace SAIB.Cbor.Tests
             {
                 using (FileStream stream = File.OpenRead(tempFileName))
                 {
-                    SimpleObject obj = await Cbor.DeserializeAsync<SimpleObject>(stream);
+                    SimpleObject obj = await Cbor.DeserializeAsync<SimpleObject>(stream, token: TestContext.Current.CancellationToken);
                     TestSimpleObject(obj);
                 }
             }
@@ -155,7 +155,7 @@ namespace SAIB.Cbor.Tests
             {
                 using (FileStream stream = File.OpenRead(tempFileName))
                 {
-                    SimpleObject obj = (SimpleObject)await Cbor.DeserializeAsync(typeof(SimpleObject), stream);
+                    SimpleObject obj = (SimpleObject)await Cbor.DeserializeAsync(typeof(SimpleObject), stream, token: TestContext.Current.CancellationToken);
                     TestSimpleObject(obj);
                 }
             }
@@ -175,7 +175,7 @@ namespace SAIB.Cbor.Tests
             {
                 using (FileStream stream = File.OpenRead(tempFileName))
                 {
-                    SimpleObject[] obj = await Cbor.DeserializeMultipleAsync<SimpleObject>(stream);
+                    SimpleObject[] obj = await Cbor.DeserializeMultipleAsync<SimpleObject>(stream, token: TestContext.Current.CancellationToken);
                     TestMultipleSimpleObject(obj);
                 }
             }
@@ -195,7 +195,7 @@ namespace SAIB.Cbor.Tests
             {
                 using (FileStream stream = File.OpenRead(tempFileName))
                 {
-                    object[] obj = await Cbor.DeserializeMultipleAsync(typeof(SimpleObject), stream);
+                    object[] obj = await Cbor.DeserializeMultipleAsync(typeof(SimpleObject), stream, token: TestContext.Current.CancellationToken);
                     TestMultipleSimpleObject(obj);
                 }
             }
@@ -214,7 +214,7 @@ namespace SAIB.Cbor.Tests
             {
                 using (FileStream stream = File.OpenWrite(tempFileName))
                 {
-                    await Cbor.SerializeAsync(SimpleObject, typeof(SimpleObject), stream, Options);
+                    await Cbor.SerializeAsync(SimpleObject, typeof(SimpleObject), stream, Options, token: TestContext.Current.CancellationToken);
                 }
 
                 byte[] actualBuffer = File.ReadAllBytes(tempFileName);
@@ -235,7 +235,7 @@ namespace SAIB.Cbor.Tests
             {
                 using (FileStream stream = File.OpenWrite(tempFileName))
                 {
-                    await Cbor.SerializeMultipleAsync(SimpleObjectArray, typeof(SimpleObject), stream, Options);
+                    await Cbor.SerializeMultipleAsync(SimpleObjectArray, typeof(SimpleObject), stream, Options, token: TestContext.Current.CancellationToken);
                 }
 
                 byte[] actualBuffer = File.ReadAllBytes(tempFileName);
@@ -408,14 +408,14 @@ namespace SAIB.Cbor.Tests
                     cborBytes = cborBytes.Slice(sliceSize);
                     buffer = buffer.Slice(sliceSize);
                     pipe.Writer.Advance(sliceSize);
-                    await pipe.Writer.FlushAsync();
-                    await Task.Delay(1);
+                    await pipe.Writer.FlushAsync(TestContext.Current.CancellationToken);
+                    await Task.Delay(1, TestContext.Current.CancellationToken);
                 }
 
                 await pipe.Writer.CompleteAsync();
             }
 
-            Task<SimpleObject> readTask = Cbor.DeserializeAsync<SimpleObject>(pipe.Reader).AsTask();
+            Task<SimpleObject> readTask = Cbor.DeserializeAsync<SimpleObject>(pipe.Reader, token: TestContext.Current.CancellationToken).AsTask();
 
             await Task.WhenAll(WriteAsync(bufferSize), readTask);
 
@@ -444,14 +444,14 @@ namespace SAIB.Cbor.Tests
                     cborBytes = cborBytes.Slice(sliceSize);
                     buffer = buffer.Slice(sliceSize);
                     pipe.Writer.Advance(sliceSize);
-                    await pipe.Writer.FlushAsync();
-                    await Task.Delay(1);
+                    await pipe.Writer.FlushAsync(TestContext.Current.CancellationToken);
+                    await Task.Delay(1, TestContext.Current.CancellationToken);
                 }
 
                 await pipe.Writer.CompleteAsync();
             }
 
-            Task<object> readTask = Cbor.DeserializeAsync(typeof(SimpleObject), pipe.Reader).AsTask();
+            Task<object> readTask = Cbor.DeserializeAsync(typeof(SimpleObject), pipe.Reader, token: TestContext.Current.CancellationToken).AsTask();
 
             await Task.WhenAll(WriteAsync(bufferSize), readTask);
 
@@ -480,14 +480,14 @@ namespace SAIB.Cbor.Tests
                     cborBytes = cborBytes.Slice(sliceSize);
                     buffer = buffer.Slice(sliceSize);
                     pipe.Writer.Advance(sliceSize);
-                    await pipe.Writer.FlushAsync();
-                    await Task.Delay(1);
+                    await pipe.Writer.FlushAsync(TestContext.Current.CancellationToken);
+                    await Task.Delay(1, TestContext.Current.CancellationToken);
                 }
 
                 await pipe.Writer.CompleteAsync();
             }
 
-            Task<SimpleObject[]> readTask = Cbor.DeserializeMultipleAsync<SimpleObject>(pipe.Reader).AsTask();
+            Task<SimpleObject[]> readTask = Cbor.DeserializeMultipleAsync<SimpleObject>(pipe.Reader, token: TestContext.Current.CancellationToken).AsTask();
 
             await Task.WhenAll(WriteAsync(bufferSize), readTask);
 
@@ -516,14 +516,14 @@ namespace SAIB.Cbor.Tests
                     cborBytes = cborBytes.Slice(sliceSize);
                     buffer = buffer.Slice(sliceSize);
                     pipe.Writer.Advance(sliceSize);
-                    await pipe.Writer.FlushAsync();
-                    await Task.Delay(1);
+                    await pipe.Writer.FlushAsync(TestContext.Current.CancellationToken);
+                    await Task.Delay(1, TestContext.Current.CancellationToken);
                 }
 
                 await pipe.Writer.CompleteAsync();
             }
 
-            Task<object[]> readTask = Cbor.DeserializeMultipleAsync(typeof(SimpleObject), pipe.Reader).AsTask();
+            Task<object[]> readTask = Cbor.DeserializeMultipleAsync(typeof(SimpleObject), pipe.Reader, token: TestContext.Current.CancellationToken).AsTask();
 
             await Task.WhenAll(WriteAsync(bufferSize), readTask);
 
@@ -541,10 +541,10 @@ namespace SAIB.Cbor.Tests
             {
                 {
                     await using var stream = File.OpenWrite(tempFileName);
-                    await Cbor.SerializeAsync(o, stream, Options);
+                    await Cbor.SerializeAsync(o, stream, Options, token: TestContext.Current.CancellationToken);
                 }
 
-                byte[] actualBuffer = await File.ReadAllBytesAsync(tempFileName);
+                byte[] actualBuffer = await File.ReadAllBytesAsync(tempFileName, cancellationToken: TestContext.Current.CancellationToken);
                 TestBuffer(actualBuffer, "A2644E616D656065496E6E6572F6");
             }
             finally
