@@ -4,6 +4,9 @@ using Xunit;
 using System;
 using System.Globalization;
 using System.Buffers;
+using System.IO;
+using System.Security.Cryptography;
+using System.Text.Json;
 using SAIB.Cbor.Tests.Extensions;
 
 namespace SAIB.Cbor.Tests
@@ -424,6 +427,196 @@ namespace SAIB.Cbor.Tests
         public void ReadChar(string hexBuffer, char expectedValue, Type expectedExceptionType)
         {
              Helper.TestRead(nameof(CborReader.ReadChar), hexBuffer, expectedValue, expectedExceptionType);
+        }
+
+        [Fact]
+        public void ExceptionOffsetConstructorPreservesMessage()
+        {
+            var legacy = new CborException("invalid item");
+            Assert.Equal(-1, legacy.Offset);
+            Assert.Equal("invalid item", legacy.Message);
+            var positioned = new CborException("invalid item", 7);
+            Assert.Equal(7, positioned.Offset);
+            Assert.Equal("invalid item", positioned.Message);
+        }
+
+        [Theory]
+        [InlineData("0018", 2)]
+        [InlineData("001A0000", 2)]
+        [InlineData("0061", 2)]
+        [InlineData("001BFFFFFFFFFFFFFFFF", 10)]
+        public void ReaderFailureCarriesOffset(string hex, int expectedOffset)
+        {
+            byte[] input = hex.HexToBytes();
+            for (int layout = 0; layout < 3; layout++)
+            {
+                int currentLayout = layout;
+                Exception failure = Record.Exception(() =>
+                {
+                    var reader = CreateReader(input, currentLayout);
+                    reader.ReadInt32();
+                    reader.ReadInt32();
+                });
+                var error = Assert.IsType<CborException>(failure);
+                Assert.Equal(expectedOffset, error.Offset);
+                Assert.StartsWith($"[{expectedOffset}] ", error.Message);
+            }
+        }
+
+        [Theory]
+        [InlineData("00", 0, true)]
+        [InlineData("6161", 0, true)]
+        [InlineData("F8FF", 0, true)]
+        [InlineData("FF", 0, true)]
+        [InlineData("FC00000000000000000000000000000000", 0, true)]
+        [InlineData("80", 0, false)]
+        [InlineData("80", 1, true)]
+        [InlineData("818100", 1, false)]
+        [InlineData("818100", 2, true)]
+        [InlineData("A10000", 0, false)]
+        [InlineData("A10000", 1, true)]
+        [InlineData("C0C000", 1, false)]
+        [InlineData("C0C000", 2, true)]
+        [InlineData("5F41004101FF", 0, false)]
+        [InlineData("5F41004101FF", 1, true)]
+        [InlineData("7F61616162FF", 1, true)]
+        [InlineData("BF0000FF", 1, true)]
+        [InlineData("9F81C0A10081F6FF", 4, false)]
+        [InlineData("9F81C0A10081F6FF", 5, true)]
+        public void SkipDataItemHonorsDepthLimit(string hex, int maxDepth, bool accepted)
+        {
+            byte[] input = (hex + "182A").HexToBytes();
+            for (int layout = 0; layout < 3; layout++)
+            {
+                int currentLayout = layout;
+                Exception failure = Record.Exception(() =>
+                {
+                    var reader = CreateReader(input, currentLayout);
+                    reader.SkipDataItem(maxDepth);
+                    Assert.Equal(42, reader.ReadInt32());
+                    Assert.False(reader.DataAvailable);
+                });
+                if (accepted)
+                    Assert.Null(failure);
+                else
+                    Assert.IsType<CborException>(failure);
+            }
+        }
+
+        [Theory]
+        [InlineData("00", -1, typeof(ArgumentOutOfRangeException))]
+        [InlineData("9F", 256, typeof(CborException))]
+        [InlineData("BF0000", 256, typeof(CborException))]
+        [InlineData("BF00FF", 256, typeof(CborException))]
+        [InlineData("81FF", 256, typeof(CborException))]
+        [InlineData("C0", 256, typeof(CborException))]
+        [InlineData("5F5FFFFF", 256, typeof(CborException))]
+        [InlineData("7F4100FF", 256, typeof(CborException))]
+        [InlineData("F8", 256, typeof(CborException))]
+        [InlineData("F9", 256, typeof(CborException))]
+        [InlineData("FA0000", 256, typeof(CborException))]
+        [InlineData("FB00000000", 256, typeof(CborException))]
+        [InlineData("1C", 256, typeof(CborException))]
+        [InlineData("BA7FFFFFFF", 256, typeof(CborException))]
+        public void SkipDataItemRejectsMalformedInput(string hex, int maxDepth, Type expectedException)
+        {
+            byte[] input = hex.HexToBytes();
+            for (int layout = 0; layout < 3; layout++)
+            {
+                int currentLayout = layout;
+                Exception failure = Record.Exception(() =>
+                {
+                    var reader = CreateReader(input, currentLayout);
+                    reader.SkipDataItem(maxDepth);
+                });
+                Assert.IsType(expectedException, failure);
+            }
+        }
+
+        [Fact]
+        public void SkipDataItemDefaultsAllowDeepInput()
+        {
+            byte[] input = NestedArrays(32768);
+            AssertDefaultReadAndSkip(input, input.Length - 2);
+            Assert.Throws<CborException>(() =>
+            {
+                var reader = CreateReader(input, 0);
+                reader.SkipDataItem(8);
+            });
+        }
+
+        [Fact]
+        public void DefaultsReadAndSkipDeepPreviewTransaction()
+        {
+            string fixtures = Path.Combine(AppContext.BaseDirectory, "Fixtures");
+            byte[] input = File.ReadAllBytes(Path.Combine(fixtures, "preview-deep.cbor"));
+            using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(fixtures, "preview-deep.provenance.json")));
+            Assert.Equal(manifest.RootElement.GetProperty("bytes").GetInt32(), input.Length);
+            Assert.Equal(manifest.RootElement.GetProperty("sha256").GetString(), Convert.ToHexString(SHA256.HashData(input)).ToLowerInvariant());
+            AssertDefaultReadAndSkip(input, input.Length);
+            Assert.Throws<CborException>(() =>
+            {
+                var reader = CreateReader(input, 0);
+                reader.SkipDataItem(32);
+            });
+        }
+
+        [Theory]
+        [InlineData(40)]
+        [InlineData(100)]
+        [InlineData(16384)]
+        public void SkipDataItemPreservesPendingSiblingsDuringGrowth(int depth)
+        {
+            byte[] input = NestedArrays(depth);
+            for (int layout = 0; layout < 3; layout++)
+            {
+                var reader = CreateReader(input, layout);
+                reader.SkipDataItem(depth);
+                Assert.Equal(input.Length - 2, reader.GetBookmark().currentPos);
+                Assert.Equal(42, reader.ReadInt32());
+                Assert.False(reader.DataAvailable);
+            }
+        }
+
+        private static void AssertDefaultReadAndSkip(byte[] input, int itemLength)
+        {
+            for (int layout = 0; layout < 3; layout++)
+            {
+                var reader = CreateReader(input, layout);
+                reader.SkipDataItem();
+                Assert.Equal(itemLength, reader.GetBookmark().currentPos);
+                reader = CreateReader(input, layout);
+                reader.GetCurrentDataItemType();
+                reader.SkipDataItem();
+                Assert.Equal(itemLength, reader.GetBookmark().currentPos);
+                if (itemLength == input.Length)
+                    Assert.False(reader.DataAvailable);
+                else
+                    Assert.Equal(42, reader.ReadInt32());
+            }
+            var raw = CreateReader(input, 0);
+            Assert.True(raw.ReadDataItem(false).SequenceEqual(input.AsSpan(0, itemLength)));
+            Assert.Equal(0, raw.GetBookmark().currentPos);
+            Assert.True(raw.ReadDataItem().SequenceEqual(input.AsSpan(0, itemLength)));
+            Assert.Equal(itemLength, raw.GetBookmark().currentPos);
+            raw = CreateReader(input, 0);
+            raw.GetCurrentDataItemType();
+            Assert.True(raw.ReadDataItem().SequenceEqual(input.AsSpan(0, itemLength)));
+        }
+
+        private static CborReader CreateReader(byte[] input, int layout)
+        {
+            return layout == 0 ? new CborReader(input.AsSpan())
+                : new CborReader(layout == 1 ? new ReadOnlySequence<byte>(input) : Helper.Fragmentize(input));
+        }
+
+        private static byte[] NestedArrays(int depth)
+        {
+            byte[] input = new byte[2 * depth + 3];
+            input.AsSpan(0, depth).Fill(0x82);
+            input[^2] = 0x18;
+            input[^1] = 42;
+            return input;
         }
     }
 }

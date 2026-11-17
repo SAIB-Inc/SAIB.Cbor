@@ -8,7 +8,7 @@ Fork of [Dahomey.Cbor](https://github.com/dahomey-technologies/Dahomey.Cbor) by 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ## Supported .NET versions
-* .NET 11.0 (`net11.0`) — SAIB.Cbor 3.0.0
+* .NET 11.0 (`net11.0`) — SAIB.Cbor 3.1.0
 
 ## Features
 * Serialization/Deserialization from/to Streams, byte buffer
@@ -30,6 +30,10 @@ Fork of [Dahomey.Cbor](https://github.com/dahomey-technologies/Dahomey.Cbor) by 
 * Support for dynamics
 * Support for structs
 * Support for indefinite-length byte strings (RFC 8949)
+
+`CborException.Offset` exposes reader error positions. `SkipDataItem()` is iterative and unbounded by default; use `SkipDataItem(int maxDepth)` for an explicit limit.
+Compared with 3.0.0, malformed breaks and reserved primitive headers `0xFD`/`0xFE` are rejected. Nested tags, simple-value payloads and indefinite text strings are skipped correctly.
+`CountingBufferWriter` counts encoded bytes using reusable scratch memory; `Reset` retains its grown capacity.
 
 ## Installation
 ### NuGet
