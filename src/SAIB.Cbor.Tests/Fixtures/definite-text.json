@@ -1,0 +1,65 @@
+{
+  "oracle": {
+    "repository": "https://github.com/agronholm/cbor2",
+    "version": "5.8.0",
+    "path": "cbor2/_decoder.py and source/decoder.c",
+    "license": "MIT",
+    "input": "synthetic"
+  },
+  "vectors": [
+    {
+      "id": "overlong",
+      "hex": "62C080",
+      "sha256": "e3f4fe9d2370a2cd9d2335ccd828952bc559df57dd91571e1573eecaf2dca168",
+      "value": null
+    },
+    {
+      "id": "surrogate",
+      "hex": "63EDA080",
+      "sha256": "177734908469c8b1011633be6815ec0e50a7f1ac3e6b7c99f3311db89b48c6ca",
+      "value": null
+    },
+    {
+      "id": "truncated-scalar",
+      "hex": "62F09F",
+      "sha256": "11320993b7b017f7c1abe71528da5d0c088ef624d2c62dce7ea8e5f03acb0927",
+      "value": null
+    },
+    {
+      "id": "stray-continuation",
+      "hex": "780180",
+      "sha256": "af73a5af5b3e3ff2e8dbeccb9529bac299006872f23fbb027ec87b02fcbd32f2",
+      "value": null
+    },
+    {
+      "id": "numeric-prefix",
+      "hex": "623180",
+      "sha256": "838593ce5eda48d9f9de5755fbbddc6d53b44cf2875e85cf1cad4c3ac30fec03",
+      "value": null
+    },
+    {
+      "id": "four-byte",
+      "hex": "64F09F9880",
+      "sha256": "e34a1fc83bfacd5f8ed9ec359705b76b1e2191071451202cddb73cbc0887ba54",
+      "value": "\ud83d\ude00"
+    },
+    {
+      "id": "bom",
+      "hex": "63EFBBBF",
+      "sha256": "a3026d36caa94f5d450b5489fcf9e46bc7390470144a762b49efa7188638b4ed",
+      "value": "\ufeff"
+    },
+    {
+      "id": "empty",
+      "hex": "60",
+      "sha256": "8d33f520a3c4cef80d2453aef81b612bfe1cb44c8b2025630ad38662763f13d3",
+      "value": ""
+    },
+    {
+      "id": "numeric",
+      "hex": "623432",
+      "sha256": "9fa6eb003f14425eb9c8e6baacfbcaab26257357b829c7bfa74ffcc4f31c1780",
+      "value": "42"
+    }
+  ]
+}

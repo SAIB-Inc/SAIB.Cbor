@@ -5,8 +5,11 @@ using System;
 using System.Globalization;
 using System.Buffers;
 using System.IO;
+using System.IO.Pipelines;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 using SAIB.Cbor.Tests.Extensions;
 
 namespace SAIB.Cbor.Tests
@@ -602,7 +605,200 @@ namespace SAIB.Cbor.Tests
                 Assert.True(reader.ReadByteString().SequenceEqual("a"u8));
             else
                 Assert.True(reader.ReadDataItem().SequenceEqual(item));
-            AssertIndefiniteStringEnd(ref reader, wire.Length);
+            AssertStringEnd(ref reader, wire.Length);
+        }
+
+        public static TheoryData<string, string, string, bool> DefiniteText()
+        {
+            using var fixture = JsonDocument.Parse(
+                File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "definite-text.json")));
+            var rows = new TheoryData<string, string, string, bool>();
+            foreach (var row in fixture.RootElement.GetProperty("vectors").EnumerateArray())
+            {
+                string id = row.GetProperty("id").GetString()!;
+                string hex = CheckStringHash(row);
+                string value = row.GetProperty("value").GetString();
+                rows.Add(id, hex, value, false);
+                rows.Add(id, hex, value, true);
+            }
+            return rows;
+        }
+
+        [Theory]
+        [MemberData(nameof(DefiniteText))]
+        public void ReadDefiniteText(string id, string hex, string value, bool raw)
+        {
+            // A preceding item and a two-byte tag separate header and payload offsets.
+            byte[] input = ("00D801" + hex + "182A").HexToBytes();
+            for (int layout = 0; layout < 3; layout++)
+            {
+                int currentLayout = layout;
+                void Read()
+                {
+                    var reader = CreateReader(input, currentLayout);
+                    Assert.Equal(0, reader.ReadInt32());
+                    if (raw)
+                    {
+                        ReadOnlySpan<byte> bytes = reader.ReadRawString();
+                        if (value != null)
+                            Assert.True(bytes.SequenceEqual(System.Text.Encoding.UTF8.GetBytes(value)), id);
+                    }
+                    else
+                    {
+                        string text = reader.ReadString();
+                        if (value != null)
+                            Assert.Equal(value, text);
+                    }
+                    AssertStringEnd(ref reader, input.Length - 2);
+                }
+
+                if (value is null)
+                {
+                    var error = Assert.Throws<CborException>(Read);
+                    Assert.Equal(3, error.Offset);
+                    Assert.Contains("Invalid UTF-8", error.Message);
+                }
+                else
+                {
+                    Read();
+                }
+            }
+        }
+
+        [Theory]
+        [InlineData("char", "780180")]
+        [InlineData("half", "623180")]
+        [InlineData("single", "623180")]
+        [InlineData("double", "623180")]
+        [InlineData("decimal", "623180")]
+        public void ReadDefiniteTextAsScalarRejectsMalformed(string path, string hex)
+        {
+            byte[] input = ("00" + hex).HexToBytes();
+            for (int layout = 0; layout < 3; layout++)
+            {
+                int currentLayout = layout;
+                var error = Assert.Throws<CborException>(() =>
+                {
+                    var reader = CreateReader(input, currentLayout);
+                    Assert.Equal(0, reader.ReadInt32());
+                    switch (path)
+                    {
+                        case "char": _ = reader.ReadChar(); break;
+                        case "half": _ = reader.ReadHalf(); break;
+                        case "single": _ = reader.ReadSingle(); break;
+                        case "double": _ = reader.ReadDouble(); break;
+                        case "decimal": _ = reader.ReadDecimal(); break;
+                        default: throw new ArgumentOutOfRangeException(nameof(path));
+                    }
+                });
+                Assert.Equal(1, error.Offset);
+                Assert.Contains("Invalid UTF-8", error.Message);
+            }
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task ReadDefiniteTextThroughPipeRejectsMalformed(bool completed)
+        {
+            var pipe = new Pipe();
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+            try
+            {
+                await pipe.Writer.WriteAsync("780180".HexToBytes(), deadline.Token);
+                if (completed)
+                    await pipe.Writer.CompleteAsync();
+
+                // An open writer never sends more data; bound the wait if the reader wrongly retries.
+                deadline.CancelAfter(TimeSpan.FromSeconds(2));
+                var error = await Assert.ThrowsAsync<CborException>(async () =>
+                    await Cbor.ReadNextItemAsync<string>(pipe.Reader, cancellationToken: deadline.Token));
+                Assert.Equal(0, error.Offset);
+                Assert.Contains("Invalid UTF-8 in definite-length text string", error.Message);
+            }
+            finally
+            {
+                await pipe.Writer.CompleteAsync();
+                await pipe.Reader.CompleteAsync();
+            }
+        }
+
+        [Fact]
+        public async Task ReadDefiniteTextThroughPipeWaitsForShortPayload()
+        {
+            var pipe = new Pipe();
+            var token = TestContext.Current.CancellationToken;
+            try
+            {
+                // Flush a four-byte scalar missing its last byte before starting the read.
+                await pipe.Writer.WriteAsync("64F09F98".HexToBytes(), token);
+                var read = Cbor.ReadNextItemAsync<string>(pipe.Reader, cancellationToken: token);
+                bool pending = !read.IsCompleted;
+                await pipe.Writer.WriteAsync("80".HexToBytes(), token);
+                await pipe.Writer.CompleteAsync();
+
+                Assert.Equal("😀", await read);
+                Assert.True(pending);
+            }
+            finally
+            {
+                await pipe.Writer.CompleteAsync();
+                await pipe.Reader.CompleteAsync();
+            }
+        }
+
+        [Theory]
+        [InlineData("780180")]
+        [InlineData("64F09F9880")]
+        [InlineData("60")]
+        public void DefiniteTextStructuralPathsDoNotValidateThePayload(string hex)
+        {
+            byte[] input = (hex + "182A").HexToBytes();
+            int itemLength = input.Length - 2;
+            AssertDefaultReadAndSkip(input, itemLength);
+            for (int layout = 0; layout < 3; layout++)
+            {
+                var reader = CreateReader(input, layout);
+                Assert.Equal(CborDataItemType.String, reader.GetCurrentDataItemType());
+                reader.SkipDataItem(maxDepth: 1);
+                AssertStringEnd(ref reader, itemLength);
+            }
+        }
+
+        [Fact]
+        public void DefiniteTextDeferredReadValidatesAfterLookahead()
+        {
+            byte[] input = "A100780180182A".HexToBytes();
+            var parent = CreateReader(input, 0);
+            parent.ReadBeginMap();
+            Assert.Equal(1, parent.ReadSize());
+            Assert.Equal(0, parent.ReadInt32());
+            Assert.Equal(CborDataItemType.String, parent.GetCurrentDataItemType());
+            byte[] slice = parent.ReadDataItem(advance: false).ToArray();
+            Assert.Equal(CborDataItemType.String, parent.GetCurrentDataItemType());
+            Assert.True(parent.ReadDataItem().SequenceEqual(slice));
+            AssertStringEnd(ref parent, input.Length - 2);
+
+            var error = Assert.Throws<CborException>(() =>
+            {
+                var deferred = CreateReader(slice, 0);
+                Assert.Equal(CborDataItemType.String, deferred.GetCurrentDataItemType());
+                _ = deferred.ReadString();
+            });
+            Assert.Equal(0, error.Offset);
+            Assert.Contains("Invalid UTF-8", error.Message);
+        }
+
+        [Fact]
+        public void DefiniteByteStringDoesNotValidateOpaqueBytesAsText()
+        {
+            byte[] input = "42C080182A".HexToBytes();
+            for (int layout = 0; layout < 3; layout++)
+            {
+                var reader = CreateReader(input, layout);
+                Assert.True(reader.ReadByteString().SequenceEqual(input.AsSpan(1, 2)));
+                AssertStringEnd(ref reader, 3);
+            }
         }
 
         public static TheoryData<string, string, bool, string, int, int> ValidIndefiniteStrings()
@@ -613,7 +809,7 @@ namespace SAIB.Cbor.Tests
             {
                 if (!row.TryGetProperty("value", out JsonElement value))
                     continue;
-                rows.Add(row.GetProperty("id").GetString()!, CheckIndefiniteStringHash(row), row.GetProperty("text").GetBoolean(),
+                rows.Add(row.GetProperty("id").GetString()!, CheckStringHash(row), row.GetProperty("text").GetBoolean(),
                     value.GetString()!, row.GetProperty("wireLength").GetInt32(), row.GetProperty("definiteLength").GetInt32());
             }
             return rows;
@@ -628,7 +824,7 @@ namespace SAIB.Cbor.Tests
                 if (!row.TryGetProperty("offset", out JsonElement offset))
                     continue;
                 string id = row.GetProperty("id").GetString()!;
-                string hex = CheckIndefiniteStringHash(row);
+                string hex = CheckStringHash(row);
                 bool text = row.GetProperty("text").GetBoolean();
                 foreach (string path in new[] { "span", "value", "skip", "limited-skip", "raw", "raw-peek", "type-peek" })
                     rows.Add(id, hex, text, offset.GetInt32(), path);
@@ -649,7 +845,7 @@ namespace SAIB.Cbor.Tests
             {
                 var reader = CreateReader(input, layout);
                 Assert.True((text ? reader.ReadRawString() : reader.ReadByteString()).SequenceEqual(expected), id);
-                AssertIndefiniteStringEnd(ref reader, wireLength);
+                AssertStringEnd(ref reader, wireLength);
 
                 reader = CreateReader(input, layout);
                 counter.Reset();
@@ -667,13 +863,13 @@ namespace SAIB.Cbor.Tests
                     writer.WriteByteString(decoded);
                 }
                 Assert.Equal(definiteLength, counter.WrittenCount);
-                AssertIndefiniteStringEnd(ref reader, wireLength);
+                AssertStringEnd(ref reader, wireLength);
 
                 if (!text)
                 {
                     reader = CreateReader(input, layout);
                     Assert.Equal(expected, reader.ReadByteStringSequence().ToArray());
-                    AssertIndefiniteStringEnd(ref reader, wireLength);
+                    AssertStringEnd(ref reader, wireLength);
                 }
             }
         }
@@ -688,7 +884,7 @@ namespace SAIB.Cbor.Tests
             {
                 var reader = CreateReader(input, layout);
                 reader.SkipDataItem(maxDepth: 1);
-                AssertIndefiniteStringEnd(ref reader, wireLength);
+                AssertStringEnd(ref reader, wireLength);
                 reader = CreateReader(input, layout);
                 Assert.Equal(text ? CborDataItemType.String : CborDataItemType.ByteString, reader.GetCurrentDataItemType());
                 Assert.Equal(1, reader.GetBookmark().currentPos);
@@ -696,7 +892,7 @@ namespace SAIB.Cbor.Tests
                     Assert.Equal(value, reader.ReadString());
                 else
                     Assert.True(reader.ReadByteString().SequenceEqual(value.HexToBytes()), id);
-                AssertIndefiniteStringEnd(ref reader, wireLength);
+                AssertStringEnd(ref reader, wireLength);
             }
 
             // Slice one wire item lazily from a parent, then decode the detached slice.
@@ -708,7 +904,7 @@ namespace SAIB.Cbor.Tests
             Assert.True(slice.SequenceEqual(input.AsSpan(0, wireLength)), id);
             Assert.Equal(1, parent.GetBookmark().currentPos);
             Assert.True(parent.ReadDataItem().SequenceEqual(slice), id);
-            AssertIndefiniteStringEnd(ref parent, 1 + wireLength);
+            AssertStringEnd(ref parent, 1 + wireLength);
             var lazy = new CborReader(slice);
             var counter = new Util.CountingBufferWriter();
             var writer = new CborWriter(counter);
@@ -761,7 +957,7 @@ namespace SAIB.Cbor.Tests
                 if (id is "text-char" or "text-number")
                 {
                     string value = row.GetProperty("value").GetString()!;
-                    byte[] input = CheckIndefiniteStringHash(row).HexToBytes();
+                    byte[] input = CheckStringHash(row).HexToBytes();
                     if (id == "text-char")
                         Helper.TestRead(nameof(CborReader.ReadChar), Convert.ToHexString(input), value[0], null);
                     else
@@ -780,14 +976,14 @@ namespace SAIB.Cbor.Tests
         private static JsonDocument LoadIndefiniteStrings() => JsonDocument.Parse(
             File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "indefinite-strings.json")));
 
-        private static string CheckIndefiniteStringHash(JsonElement row)
+        private static string CheckStringHash(JsonElement row)
         {
             string hex = row.GetProperty("hex").GetString()!;
             Assert.Equal(row.GetProperty("sha256").GetString(), Convert.ToHexString(SHA256.HashData(hex.HexToBytes())).ToLowerInvariant());
             return hex;
         }
 
-        private static void AssertIndefiniteStringEnd(ref CborReader reader, int wireLength)
+        private static void AssertStringEnd(ref CborReader reader, int wireLength)
         {
             Assert.Equal(wireLength, reader.GetBookmark().currentPos);
             Assert.Equal(42, reader.ReadInt32());

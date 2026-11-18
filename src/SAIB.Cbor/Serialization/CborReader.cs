@@ -815,6 +815,8 @@ namespace SAIB.Cbor.Serialization
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private ReadOnlySpan<byte> ReadSizeAndBytes(bool allowScratchBuffer)
         {
+            // Callers have already cached the initial header byte, before the length argument.
+            int itemOffset = _currentPos - 1;
             int size = ReadSize();
 
             if (size == -1)
@@ -822,7 +824,15 @@ namespace SAIB.Cbor.Serialization
                 return ReadIndefiniteString(_header.MajorType);
             }
 
-            return ReadBytes(size, allowScratchBuffer);
+            if (_header.MajorType != CborMajorType.TextString)
+                return ReadBytes(size, allowScratchBuffer);
+
+            ExpectLength(size);
+            ReadOnlySpan<byte> text = GetBytes(size, allowScratchBuffer);
+            if (!Utf8.IsValid(text))
+                throw BuildException("Invalid UTF-8 in definite-length text string", itemOffset, isDefinitive: true);
+            Advance(size);
+            return text;
         }
 
         private byte[] ReadIndefiniteString(CborMajorType majorType)
@@ -1060,6 +1070,7 @@ namespace SAIB.Cbor.Serialization
         /// <remarks>
         /// The parameterless overload is unbounded. Malformed breaks and reserved
         /// primitive headers 0xFD/0xFE are rejected; root-break cursor consumption is preserved.
+        /// Skipping, type peeking and raw item slicing do not validate definite-length UTF-8, but skips (including raw item slices) validate each indefinite text chunk.
         /// </remarks>
         [SkipLocalsInit]
         public void SkipDataItem(int maxDepth)
@@ -1268,10 +1279,10 @@ namespace SAIB.Cbor.Serialization
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public CborException BuildException(string message)
-        {
-            return new CborException($"[{_currentPos}] {message}", _currentPos);
-        }
+        public CborException BuildException(string message) => BuildException(message, _currentPos);
+
+        private static CborException BuildException(string message, int offset, bool isDefinitive = false) =>
+            new CborException($"[{offset}] {message}", offset, isDefinitive);
 
         private void ThrowCbor(string message)
         {

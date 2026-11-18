@@ -581,6 +581,12 @@ namespace SAIB.Cbor
                         result = default;
                     }
                 }
+                catch (CborException error) when (error.IsDefinitive)
+                {
+                    // End the outstanding read without consuming the rejected item.
+                    reader.AdvanceTo(buffer.Start, examined: buffer.End);
+                    throw;
+                }
                 catch (Exception) when (!result.IsCompleted)
                 {
                     // Eat exception, as there is more data in the pipe, and we want to try again.
@@ -610,7 +616,7 @@ namespace SAIB.Cbor
                     consumed = reader.GetBookmark().currentPos;
                     return true;
                 }
-                catch (CborException)
+                catch (CborException error) when (!error.IsDefinitive)
                 {
                     item = default;
                     consumed = 0;
