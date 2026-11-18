@@ -264,7 +264,7 @@ namespace SAIB.Cbor.Tests
 
         [Theory]
         [InlineData("63666F6F", "foo", null)]
-        [InlineData("7F6166616F616FFF", "foo", typeof(CborException))]
+        [InlineData("7F6166616F616FFF", "foo", null)]
         [InlineData("F6", null, null)]
         [InlineData("C6F6", null, null)] // semantig tag 6 + null
         [InlineData("60", "", null)]
@@ -576,6 +576,222 @@ namespace SAIB.Cbor.Tests
                 Assert.Equal(42, reader.ReadInt32());
                 Assert.False(reader.DataAvailable);
             }
+        }
+
+        [Theory]
+        [InlineData("4161", CborDataItemType.ByteString, 0)]
+        [InlineData("5F4161FF", CborDataItemType.ByteString, 0)]
+        [InlineData("6161", CborDataItemType.String, 0)]
+        [InlineData("7F6161FF", CborDataItemType.String, 0)]
+        [InlineData("820102", CborDataItemType.Array, 0)]
+        [InlineData("D8189F0102FF", CborDataItemType.Array, 2)]
+        [InlineData("A10102", CborDataItemType.Map, 0)]
+        public void ItemTypeSurvivesRawLookahead(string hex, CborDataItemType type, int tagLength)
+        {
+            byte[] wire = hex.HexToBytes();
+            var reader = new CborReader((hex + "182A").HexToBytes());
+            Assert.Equal(type, reader.GetCurrentDataItemType());
+            // The type peek consumes the tag, but caches the enclosed item's header.
+            ReadOnlySpan<byte> item = wire.AsSpan(tagLength);
+            Assert.True(reader.ReadDataItem(advance: false).SequenceEqual(item));
+            Assert.Equal(tagLength + 1, reader.GetBookmark().currentPos);
+            Assert.Equal(type, reader.GetCurrentDataItemType());
+            if (type == CborDataItemType.String)
+                Assert.Equal("a", reader.ReadString());
+            else if (type == CborDataItemType.ByteString)
+                Assert.True(reader.ReadByteString().SequenceEqual("a"u8));
+            else
+                Assert.True(reader.ReadDataItem().SequenceEqual(item));
+            AssertIndefiniteStringEnd(ref reader, wire.Length);
+        }
+
+        public static TheoryData<string, string, bool, string, int, int> ValidIndefiniteStrings()
+        {
+            var rows = new TheoryData<string, string, bool, string, int, int>();
+            using var fixture = LoadIndefiniteStrings();
+            foreach (JsonElement row in fixture.RootElement.GetProperty("vectors").EnumerateArray())
+            {
+                if (!row.TryGetProperty("value", out JsonElement value))
+                    continue;
+                rows.Add(row.GetProperty("id").GetString()!, CheckIndefiniteStringHash(row), row.GetProperty("text").GetBoolean(),
+                    value.GetString()!, row.GetProperty("wireLength").GetInt32(), row.GetProperty("definiteLength").GetInt32());
+            }
+            return rows;
+        }
+
+        public static TheoryData<string, string, bool, int, string> InvalidIndefiniteStrings()
+        {
+            var rows = new TheoryData<string, string, bool, int, string>();
+            using var fixture = LoadIndefiniteStrings();
+            foreach (JsonElement row in fixture.RootElement.GetProperty("vectors").EnumerateArray())
+            {
+                if (!row.TryGetProperty("offset", out JsonElement offset))
+                    continue;
+                string id = row.GetProperty("id").GetString()!;
+                string hex = CheckIndefiniteStringHash(row);
+                bool text = row.GetProperty("text").GetBoolean();
+                foreach (string path in new[] { "span", "value", "skip", "limited-skip", "raw", "raw-peek", "type-peek" })
+                    rows.Add(id, hex, text, offset.GetInt32(), path);
+                if (!text)
+                    rows.Add(id, hex, false, offset.GetInt32(), "byte-sequence");
+            }
+            return rows;
+        }
+
+        [Theory]
+        [MemberData(nameof(ValidIndefiniteStrings))]
+        public void IndefiniteStringReadAndCount(string id, string hex, bool text, string value, int wireLength, int definiteLength)
+        {
+            byte[] input = (hex + "182A").HexToBytes();
+            byte[] expected = text ? System.Text.Encoding.UTF8.GetBytes(value) : value.HexToBytes();
+            var counter = new Util.CountingBufferWriter();
+            for (int layout = 0; layout < 3; layout++)
+            {
+                var reader = CreateReader(input, layout);
+                Assert.True((text ? reader.ReadRawString() : reader.ReadByteString()).SequenceEqual(expected), id);
+                AssertIndefiniteStringEnd(ref reader, wireLength);
+
+                reader = CreateReader(input, layout);
+                counter.Reset();
+                var writer = new CborWriter(counter);
+                if (text)
+                {
+                    string decoded = reader.ReadString()!;
+                    Assert.Equal(value, decoded);
+                    writer.WriteString(decoded);
+                }
+                else
+                {
+                    byte[] decoded = reader.ReadByteStringToArray();
+                    Assert.Equal(expected, decoded);
+                    writer.WriteByteString(decoded);
+                }
+                Assert.Equal(definiteLength, counter.WrittenCount);
+                AssertIndefiniteStringEnd(ref reader, wireLength);
+
+                if (!text)
+                {
+                    reader = CreateReader(input, layout);
+                    Assert.Equal(expected, reader.ReadByteStringSequence().ToArray());
+                    AssertIndefiniteStringEnd(ref reader, wireLength);
+                }
+            }
+        }
+
+        [Theory]
+        [MemberData(nameof(ValidIndefiniteStrings))]
+        public void IndefiniteStringSkipSliceAndPeek(string id, string hex, bool text, string value, int wireLength, int definiteLength)
+        {
+            byte[] input = (hex + "182A").HexToBytes();
+            AssertDefaultReadAndSkip(input, wireLength);
+            for (int layout = 0; layout < 3; layout++)
+            {
+                var reader = CreateReader(input, layout);
+                reader.SkipDataItem(maxDepth: 1);
+                AssertIndefiniteStringEnd(ref reader, wireLength);
+                reader = CreateReader(input, layout);
+                Assert.Equal(text ? CborDataItemType.String : CborDataItemType.ByteString, reader.GetCurrentDataItemType());
+                Assert.Equal(1, reader.GetBookmark().currentPos);
+                if (text)
+                    Assert.Equal(value, reader.ReadString());
+                else
+                    Assert.True(reader.ReadByteString().SequenceEqual(value.HexToBytes()), id);
+                AssertIndefiniteStringEnd(ref reader, wireLength);
+            }
+
+            // Slice one wire item lazily from a parent, then decode the detached slice.
+            byte[] nested = ("82" + hex + "182A").HexToBytes();
+            var parent = new CborReader(nested);
+            parent.ReadBeginArray();
+            Assert.Equal(2, parent.ReadSize());
+            ReadOnlySpan<byte> slice = parent.ReadDataItem(advance: false);
+            Assert.True(slice.SequenceEqual(input.AsSpan(0, wireLength)), id);
+            Assert.Equal(1, parent.GetBookmark().currentPos);
+            Assert.True(parent.ReadDataItem().SequenceEqual(slice), id);
+            AssertIndefiniteStringEnd(ref parent, 1 + wireLength);
+            var lazy = new CborReader(slice);
+            var counter = new Util.CountingBufferWriter();
+            var writer = new CborWriter(counter);
+            if (text)
+                writer.WriteString(lazy.ReadString());
+            else
+                writer.WriteByteString(lazy.ReadByteString());
+            Assert.Equal(definiteLength, counter.WrittenCount);
+            Assert.False(lazy.DataAvailable);
+        }
+
+        [Theory]
+        [MemberData(nameof(InvalidIndefiniteStrings))]
+        public void IndefiniteStringRejectsBadChunks(string id, string hex, bool text, int offset, string path)
+        {
+            byte[] input = hex.HexToBytes();
+            for (int layout = 0; layout < (path is "raw" or "raw-peek" ? 1 : 3); layout++)
+            {
+                int currentLayout = layout;
+                var error = Assert.Throws<CborException>(() =>
+                {
+                    var reader = CreateReader(input, currentLayout);
+                    switch (path)
+                    {
+                        case "span": _ = text ? reader.ReadRawString() : reader.ReadByteString(); break;
+                        case "value":
+                            if (text) _ = reader.ReadString();
+                            else _ = reader.ReadByteStringToArray();
+                            break;
+                        case "skip": reader.SkipDataItem(); break;
+                        case "limited-skip": reader.SkipDataItem(maxDepth: 1); break;
+                        case "raw": _ = reader.ReadDataItem(); break;
+                        case "raw-peek": _ = reader.ReadDataItem(advance: false); break;
+                        case "type-peek": _ = reader.GetCurrentDataItemType(); break;
+                        case "byte-sequence": _ = reader.ReadByteStringSequence(); break;
+                        default: throw new ArgumentOutOfRangeException(nameof(path));
+                    }
+                });
+                Assert.True(error.Offset == offset, $"{id}/{path}/{layout}: expected offset {offset}, got {error.Message}");
+            }
+        }
+
+        [Fact]
+        public void IndefiniteStringCanBeReadAsCharOrNumber()
+        {
+            using var fixture = LoadIndefiniteStrings();
+            foreach (JsonElement row in fixture.RootElement.GetProperty("vectors").EnumerateArray())
+            {
+                string id = row.GetProperty("id").GetString()!;
+                if (id is "text-char" or "text-number")
+                {
+                    string value = row.GetProperty("value").GetString()!;
+                    byte[] input = CheckIndefiniteStringHash(row).HexToBytes();
+                    if (id == "text-char")
+                        Helper.TestRead(nameof(CborReader.ReadChar), Convert.ToHexString(input), value[0], null);
+                    else
+                    {
+                        decimal number = decimal.Parse(value, CultureInfo.InvariantCulture);
+                        string hex = Convert.ToHexString(input);
+                        Helper.TestRead(nameof(CborReader.ReadHalf), hex, (Half)(float)number, null);
+                        Helper.TestRead(nameof(CborReader.ReadSingle), hex, (float)number, null);
+                        Helper.TestRead(nameof(CborReader.ReadDouble), hex, (double)number, null);
+                        Helper.TestRead(nameof(CborReader.ReadDecimal), hex, number, null);
+                    }
+                }
+            }
+        }
+
+        private static JsonDocument LoadIndefiniteStrings() => JsonDocument.Parse(
+            File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "indefinite-strings.json")));
+
+        private static string CheckIndefiniteStringHash(JsonElement row)
+        {
+            string hex = row.GetProperty("hex").GetString()!;
+            Assert.Equal(row.GetProperty("sha256").GetString(), Convert.ToHexString(SHA256.HashData(hex.HexToBytes())).ToLowerInvariant());
+            return hex;
+        }
+
+        private static void AssertIndefiniteStringEnd(ref CborReader reader, int wireLength)
+        {
+            Assert.Equal(wireLength, reader.GetBookmark().currentPos);
+            Assert.Equal(42, reader.ReadInt32());
+            Assert.False(reader.DataAvailable);
         }
 
         private static void AssertDefaultReadAndSkip(byte[] input, int itemLength)
