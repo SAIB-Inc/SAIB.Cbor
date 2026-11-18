@@ -6,6 +6,7 @@ using System.Buffers.Text;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.Unicode;
 
 namespace SAIB.Cbor.Serialization
 {
@@ -148,10 +149,10 @@ namespace SAIB.Cbor.Serialization
                     return CborDataItemType.Signed;
 
                 case CborMajorType.ByteString:
-                    return CborDataItemType.ByteString;
-
                 case CborMajorType.TextString:
-                    return CborDataItemType.String;
+                    if (header.AdditionalValue == INDEFINITE_LENGTH)
+                        ValidateIndefiniteStringAhead();
+                    return header.MajorType == CborMajorType.TextString ? CborDataItemType.String : CborDataItemType.ByteString;
 
                 case CborMajorType.Array:
                     return CborDataItemType.Array;
@@ -196,6 +197,14 @@ namespace SAIB.Cbor.Serialization
                     ThrowCbor("Major type not supported");
                     return default; // Unreachable
             }
+        }
+
+        // Keep the reader copy out of the caller's frame when the type peek is inlined.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private readonly void ValidateIndefiniteStringAhead()
+        {
+            CborReader reader = this;
+            reader.SkipDataItem(maxDepth: 1);
         }
 
         public CborReaderBookmark GetBookmark()
@@ -383,7 +392,7 @@ namespace SAIB.Cbor.Serialization
             int size = ReadSize();
             if (size == -1)
             {
-                return ReadIndefiniteByteStringToArray();
+                return ReadIndefiniteString(CborMajorType.ByteString);
             }
             return ReadBytes(size, allowScratchBuffer: false).ToArray();
         }
@@ -810,13 +819,13 @@ namespace SAIB.Cbor.Serialization
 
             if (size == -1)
             {
-                return ReadIndefiniteByteString();
+                return ReadIndefiniteString(_header.MajorType);
             }
 
             return ReadBytes(size, allowScratchBuffer);
         }
 
-        private ReadOnlySpan<byte> ReadIndefiniteByteString()
+        private byte[] ReadIndefiniteString(CborMajorType majorType)
         {
             byte[]? rented = null;
             int totalLength = 0;
@@ -825,89 +834,20 @@ namespace SAIB.Cbor.Serialization
             {
                 while (true)
                 {
-                    ExpectLength(1);
-                    byte peek = GetBytes(1)[0];
-
-                    if (peek == 0xFF)
-                    {
-                        Advance(1);
+                    CborReaderHeader chunkHeader = GetHeader();
+                    if (chunkHeader.MajorType == CborMajorType.Primitive && chunkHeader.Primitive == CborPrimitive.Break)
                         break;
-                    }
 
-                    Expect(CborMajorType.ByteString);
+                    ValidateStringChunkHeader(chunkHeader, majorType);
                     int chunkSize = ReadSize();
+                    if (chunkSize == 0)
+                        continue;
 
-                    if (chunkSize == -1)
-                    {
-                        ThrowCbor("Nested indefinite-length byte string is not allowed");
-                    }
-
-                    ReadOnlySpan<byte> chunk = ReadBytes(chunkSize, allowScratchBuffer: false);
-
-                    int requiredLength = totalLength + chunkSize;
-                    if (rented == null)
-                    {
-                        rented = ArrayPool<byte>.Shared.Rent(Math.Max(requiredLength, 256));
-                    }
-                    else if (requiredLength > rented.Length)
-                    {
-                        byte[] newRented = ArrayPool<byte>.Shared.Rent(requiredLength * 2);
-                        rented.AsSpan(0, totalLength).CopyTo(newRented);
-                        ArrayPool<byte>.Shared.Return(rented);
-                        rented = newRented;
-                    }
-
-                    chunk.CopyTo(rented.AsSpan(totalLength));
-                    totalLength += chunkSize;
-                }
-
-                _state = CborReaderState.Start;
-
-                if (totalLength == 0)
-                {
-                    return ReadOnlySpan<byte>.Empty;
-                }
-
-                byte[] result = new byte[totalLength];
-                rented.AsSpan(0, totalLength).CopyTo(result);
-                return result;
-            }
-            finally
-            {
-                if (rented != null)
-                {
-                    ArrayPool<byte>.Shared.Return(rented);
-                }
-            }
-        }
-
-        private byte[] ReadIndefiniteByteStringToArray()
-        {
-            byte[]? rented = null;
-            int totalLength = 0;
-
-            try
-            {
-                while (true)
-                {
-                    ExpectLength(1);
-                    byte peek = GetBytes(1)[0];
-
-                    if (peek == 0xFF)
-                    {
-                        Advance(1);
-                        break;
-                    }
-
-                    Expect(CborMajorType.ByteString);
-                    int chunkSize = ReadSize();
-
-                    if (chunkSize == -1)
-                    {
-                        ThrowCbor("Nested indefinite-length byte string is not allowed");
-                    }
-
-                    ReadOnlySpan<byte> chunk = ReadBytes(chunkSize, allowScratchBuffer: false);
+                    ExpectLength(chunkSize);
+                    ReadOnlySpan<byte> chunk = GetBytes(chunkSize, allowScratchBuffer: false);
+                    if (majorType == CborMajorType.TextString)
+                        ValidateTextStringChunk(chunk);
+                    Advance(chunkSize);
 
                     int requiredLength = totalLength + chunkSize;
                     if (rented == null)
@@ -946,11 +886,49 @@ namespace SAIB.Cbor.Serialization
             }
         }
 
+        private const string InvalidTextChunk = "Invalid UTF-8 in indefinite-length text string chunk";
+
+        private void ValidateStringChunkHeader(CborReaderHeader header, CborMajorType outerMajorType)
+        {
+            if (header.MajorType != outerMajorType || header.AdditionalValue == INDEFINITE_LENGTH)
+                ThrowCbor("Invalid indefinite-length string chunk");
+        }
+
+        private void ValidateTextStringChunk(ReadOnlySpan<byte> chunk)
+        {
+            if (!Utf8.IsValid(chunk))
+                ThrowCbor(InvalidTextChunk);
+        }
+
+        private void ValidateTextStringChunk(int length)
+        {
+            if (!_sequence.HasValue || _sequenceReader.UnreadSpan.Length >= length)
+            {
+                ValidateTextStringChunk(GetBytes(length));
+                return;
+            }
+
+            // A UTF-8 scalar may span physical buffers, but not CBOR chunks.
+            // Limit lookahead to this chunk and keep the main reader at its payload start.
+            var sequenceReader = _sequenceReader;
+            Span<byte> prefix = stackalloc byte[4];
+            while (length > 0)
+            {
+                Span<byte> scalar = prefix.Slice(0, Math.Min(length, prefix.Length));
+                sequenceReader.TryCopyTo(scalar);
+                if (Rune.DecodeFromUtf8(scalar, out _, out int consumed) != OperationStatus.Done)
+                    ThrowCbor(InvalidTextChunk);
+                sequenceReader.Advance(consumed);
+                length -= consumed;
+            }
+        }
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ReadOnlySpan<byte> ReadDataItem(bool advance = true)
         {
             int positionBefore = _currentPos;
             var stateBefore = _state;
+            var headerBefore = _header;
             
             int headerOffset = _state == CborReaderState.Header ? 1 : 0;
             int currentDataItemPos = _currentPos - headerOffset;
@@ -963,6 +941,7 @@ namespace SAIB.Cbor.Serialization
             {
                 _currentPos = positionBefore;
                 _state = stateBefore;
+                _header = headerBefore;
             }
 
             return _buffer.Slice(currentDataItemPos, size);
@@ -975,8 +954,7 @@ namespace SAIB.Cbor.Serialization
 
             if (size == -1)
             {
-                ReadOnlySpan<byte> bytes = ReadIndefiniteByteString();
-                return new ReadOnlySequence<byte>(bytes.ToArray());
+                return new ReadOnlySequence<byte>(ReadIndefiniteString(CborMajorType.ByteString));
             }
 
             ExpectLength(size);
@@ -1120,9 +1098,8 @@ namespace SAIB.Cbor.Serialization
                         depth--;
                         continue;
                     }
-                    if ((frame.MajorType == CborMajorType.ByteString || frame.MajorType == CborMajorType.TextString)
-                        && (header.MajorType != frame.MajorType || header.AdditionalValue == INDEFINITE_LENGTH))
-                        ThrowCbor("Invalid indefinite-length string chunk");
+                    if (frame.MajorType is CborMajorType.ByteString or CborMajorType.TextString)
+                        ValidateStringChunkHeader(header, frame.MajorType);
 
                     if (frame.Remaining > 0)
                         frame.Remaining--;
@@ -1142,6 +1119,8 @@ namespace SAIB.Cbor.Serialization
                             if (length >= 0)
                             {
                                 ExpectLength(length);
+                                if (frame.MajorType == CborMajorType.TextString)
+                                    ValidateTextStringChunk(length);
                                 Advance(length);
                                 continue;
                             }

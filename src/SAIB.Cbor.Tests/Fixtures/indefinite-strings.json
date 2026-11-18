@@ -1,0 +1,130 @@
+{
+  "oracle": {
+    "repository": "https://github.com/agronholm/cbor2",
+    "version": "5.8.0",
+    "path": "cbor2/_decoder.py and source/decoder.c",
+    "license": "MIT",
+    "input": "Synthetic, except x30-text copied from the X30 defect reproducer"
+  },
+  "vectors": [
+    {
+      "id": "x30-text",
+      "hex": "7F616162C3A963E282ACFF",
+      "sha256": "9f8e3da4358034df9c56349c83e338439931127dd92f6081c13033d1e6acaeb4",
+      "text": true,
+      "value": "a\u00e9\u20ac",
+      "wireLength": 11,
+      "definiteLength": 7
+    },
+    {
+      "id": "text-empty-chunks",
+      "hex": "7F6062C3A960FF",
+      "sha256": "c8891f8a9758a7182a271a00ffcaaeaf5c34b74af330657a62aa6e85a25b7641",
+      "text": true,
+      "value": "\u00e9",
+      "wireLength": 7,
+      "definiteLength": 3
+    },
+    {
+      "id": "text-zero-chunks",
+      "hex": "7FFF",
+      "sha256": "fc5c2283015b212d975b85e56b2a75aac4b50bd5aba30cbe74f62857c380bd47",
+      "text": true,
+      "value": "",
+      "wireLength": 2,
+      "definiteLength": 1
+    },
+    {
+      "id": "text-number",
+      "hex": "7F61316132FF",
+      "sha256": "aaed6b769e4e60771057a7621f7acd3dbce8631c2ccde27b3ab928783ce67a72",
+      "text": true,
+      "value": "12",
+      "wireLength": 6,
+      "definiteLength": 3
+    },
+    {
+      "id": "text-char",
+      "hex": "7F62C3A9FF",
+      "sha256": "949c2c7120b464ec4a775ac8ec4693270d5d1cc02e9351d400bb92495d8280c1",
+      "text": true,
+      "value": "\u00e9",
+      "wireLength": 5,
+      "definiteLength": 3
+    },
+    {
+      "id": "byte-empty-chunk",
+      "hex": "5F4200FF404281FFFF",
+      "sha256": "a462d7c2b662cafd2544cedec087081e89fb2f5228adfb5e56ad5cff7c0b18a3",
+      "text": false,
+      "value": "00FF81FF",
+      "wireLength": 9,
+      "definiteLength": 5
+    },
+    {
+      "id": "byte-zero-chunks",
+      "hex": "5FFF",
+      "sha256": "6beb21ea6a045603d1375c9b90ad3a203b8ab7b39af7581b7affc8408e89609f",
+      "text": false,
+      "value": "",
+      "wireLength": 2,
+      "definiteLength": 1
+    },
+    {
+      "id": "text-byte-mismatch",
+      "hex": "7F61614162FF",
+      "sha256": "67e1d0068257e49a06f85108ee0a3f43f521c0f22bc7edfaec36dc0c39c60cf8",
+      "text": true,
+      "offset": 4
+    },
+    {
+      "id": "byte-text-mismatch",
+      "hex": "5F41016162FF",
+      "sha256": "a2e038e666ffeac112a4218d7a017f2f12e2ff58669ecfeb21dd4a441242ee25",
+      "text": false,
+      "offset": 4
+    },
+    {
+      "id": "text-nested",
+      "hex": "7F61617FFFFF",
+      "sha256": "578404d7035acee4eb262278b64a350a22506ee9e77db25a64007a95c8343120",
+      "text": true,
+      "offset": 4
+    },
+    {
+      "id": "byte-nested",
+      "hex": "5F41015FFFFF",
+      "sha256": "5a9b963847c620047ee8680babb134b24df8c0fe093453e2ca48692f76ca93eb",
+      "text": false,
+      "offset": 4
+    },
+    {
+      "id": "text-split-code-point",
+      "hex": "7F61C361A9FF",
+      "sha256": "4574d6481b78c0ebe49007d531ba533138baa42bedbf664a4a7b65c505ca563c",
+      "text": true,
+      "offset": 2
+    },
+    {
+      "id": "text-truncated-last-chunk",
+      "hex": "7F6261C3FF",
+      "sha256": "c2f3e6ef812d7160e40d5dce235d37152c79da57cb7141c77f733f19b8789400",
+      "text": true,
+      "offset": 2
+    },
+    {
+      "id": "text-split-multibyte-chunk",
+      "hex": "7F6261C361A9FF",
+      "sha256": "6bcb6fb0adbcc6cd8fe6a03bc1a8c27b496b4b274fad261041a9aec20632e70b",
+      "text": true,
+      "offset": 2
+    },
+    {
+      "id": "text-invalid-after-valid",
+      "hex": "7F616163E282FFFF",
+      "sha256": "81fa8fa28dd4cecdfd651d4325383fc4d17b324b003107d63ddb78cc2cd08bee",
+      "text": true,
+      "offset": 4
+    }
+  ]
+}
