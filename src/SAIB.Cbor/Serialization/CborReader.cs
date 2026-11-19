@@ -1070,7 +1070,7 @@ namespace SAIB.Cbor.Serialization
         /// <remarks>
         /// The parameterless overload is unbounded. Malformed breaks and reserved
         /// primitive headers 0xFD/0xFE are rejected; root-break cursor consumption is preserved.
-        /// Skipping, type peeking and raw item slicing do not validate definite-length UTF-8, but skips (including raw item slices) validate each indefinite text chunk.
+        /// Skipping, type peeking and raw item slicing do not validate definite-length UTF-8; all three validate each indefinite text chunk.
         /// </remarks>
         [SkipLocalsInit]
         public void SkipDataItem(int maxDepth)

@@ -697,24 +697,41 @@ namespace SAIB.Cbor.Tests
         }
 
         [Theory]
-        [InlineData(false)]
-        [InlineData(true)]
-        public async Task ReadDefiniteTextThroughPipeRejectsMalformed(bool completed)
+        [InlineData(false, false)]
+        [InlineData(true, false)]
+        [InlineData(false, true)]
+        public async Task ReadDefiniteTextThroughPipeRejectsMalformed(bool completed, bool fragmented)
         {
             var pipe = new Pipe();
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
             try
             {
-                await pipe.Writer.WriteAsync("780180".HexToBytes(), deadline.Token);
+                byte[] input = "780180".HexToBytes();
+                int initialLength = fragmented ? input.Length - 1 : input.Length;
+                await pipe.Writer.WriteAsync(input.AsMemory(0, initialLength), deadline.Token);
                 if (completed)
                     await pipe.Writer.CompleteAsync();
 
-                // An open writer never sends more data; bound the wait if the reader wrongly retries.
+                // Bound the wait if the reader wrongly retries after receiving the invalid byte.
                 deadline.CancelAfter(TimeSpan.FromSeconds(2));
-                var error = await Assert.ThrowsAsync<CborException>(async () =>
-                    await Cbor.ReadNextItemAsync<string>(pipe.Reader, cancellationToken: deadline.Token));
+                var read = Cbor.ReadNextItemAsync<string>(pipe.Reader, cancellationToken: deadline.Token);
+                if (fragmented)
+                {
+                    Assert.False(read.IsCompleted);
+                    await pipe.Writer.WriteAsync(input.AsMemory(initialLength), deadline.Token);
+                }
+
+                var error = await Assert.ThrowsAsync<CborException>(async () => await read);
                 Assert.Equal(0, error.Offset);
                 Assert.Contains("Invalid UTF-8 in definite-length text string", error.Message);
+
+                if (!completed)
+                {
+                    Assert.True(pipe.Reader.TryRead(out ReadResult retry), "The rejected item should still be readable with the writer open.");
+                    byte[] unread = retry.Buffer.ToArray();
+                    pipe.Reader.AdvanceTo(retry.Buffer.End);
+                    Assert.Equal(input, unread);
+                }
             }
             finally
             {

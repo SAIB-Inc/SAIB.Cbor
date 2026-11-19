@@ -566,7 +566,7 @@ namespace SAIB.Cbor
                 {
                     if (TryReadItem(buffer, options ?? CborOptions.Default, out TItem? item, out var consumed))
                     {
-                        reader.AdvanceTo(buffer.GetPosition(offset: consumed), examined: buffer.End);
+                        reader.AdvanceTo(buffer.GetPosition(offset: consumed));
                         result = default;
                         return item;
                     }
@@ -583,8 +583,8 @@ namespace SAIB.Cbor
                 }
                 catch (CborException error) when (error.IsDefinitive)
                 {
-                    // End the outstanding read without consuming the rejected item.
-                    reader.AdvanceTo(buffer.Start, examined: buffer.End);
+                    // End the read without consuming the item or making the next read wait for new bytes.
+                    reader.AdvanceTo(buffer.Start);
                     throw;
                 }
                 catch (Exception) when (!result.IsCompleted)
