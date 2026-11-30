@@ -18,8 +18,7 @@ namespace SAIB.Cbor.Util
 
         public void Advance(int count)
         {
-            if (count < 0)
-                throw new ArgumentOutOfRangeException(nameof(count));
+            ArgumentOutOfRangeException.ThrowIfNegative(count);
             if (count > _buffer.Length)
                 throw new InvalidOperationException("Cannot advance beyond the scratch buffer");
             WrittenCount = checked(WrittenCount + count);
@@ -39,8 +38,7 @@ namespace SAIB.Cbor.Util
 
         private void EnsureCapacity(int sizeHint)
         {
-            if (sizeHint < 0)
-                throw new ArgumentOutOfRangeException(nameof(sizeHint));
+            ArgumentOutOfRangeException.ThrowIfNegative(sizeHint);
             sizeHint = Math.Max(4096, sizeHint);
             if (sizeHint > _buffer.Length)
                 _buffer = new byte[sizeHint];

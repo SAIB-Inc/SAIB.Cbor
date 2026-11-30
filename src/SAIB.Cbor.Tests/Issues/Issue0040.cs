@@ -18,7 +18,8 @@ namespace SAIB.Cbor.Tests.Issues
         {
             var data = "A16673746174757318C8";
 
-            var ex = Record.Exception(()=> {
+            var ex = Record.Exception(() =>
+            {
                 Helper.Read<WebserviceResponse>(data);
             });
 

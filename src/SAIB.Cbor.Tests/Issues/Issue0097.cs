@@ -60,7 +60,7 @@ namespace SAIB.Cbor.Tests.Issues
             }
         }
 
-        public class BarContentConverter: CborConverterBase<BarContent>
+        public class BarContentConverter : CborConverterBase<BarContent>
         {
             private readonly ICborConverter<List<Drink>> _drinkListConverter;
 
@@ -82,22 +82,22 @@ namespace SAIB.Cbor.Tests.Issues
         public void TestRead()
         {
             // 0.567
-            string cbor = "FB3FE224DD2F1A9FBE"; 
+            string cbor = "FB3FE224DD2F1A9FBE";
             var value = Helper.Read<DynamicValue>(cbor);
             Assert.Equal(0.567, value.Value);
 
             // -110
-            cbor = "386D"; 
+            cbor = "386D";
             value = Helper.Read<DynamicValue>(cbor);
             Assert.Equal(-110, value.Value);
 
             // "Bar"
-            cbor = "63426172"; 
+            cbor = "63426172";
             value = Helper.Read<DynamicValue>(cbor);
             Assert.Equal("Bar", value.ValueString);
 
             // [{"Name": "Beer", "Temperature": 3, "Count": 33}, {"Name": "Wine", "Temperature": 7, "Count": 6}]
-            cbor = "82A3644E616D6564426565726B54656D70657261747572650365436F756E741821A3644E616D656457696E656B54656D70657261747572650765436F756E7406"; 
+            cbor = "82A3644E616D6564426565726B54656D70657261747572650365436F756E741821A3644E616D656457696E656B54656D70657261747572650765436F756E7406";
             value = Helper.Read<DynamicValue>(cbor);
             Assert.Equal(2, value.BarContent.Drinks.Count);
         }

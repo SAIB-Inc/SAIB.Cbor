@@ -53,11 +53,11 @@ namespace SAIB.Cbor.Tests
 
 
         [CborConverter(typeof(CborConverter))]
-        class SomeClass
+        sealed class SomeClass
         {
             public int Value { get; set; }
 
-            class CborConverter : CborConverterBase<SomeClass>
+            sealed class CborConverter : CborConverterBase<SomeClass>
             {
                 public override SomeClass Read(ref CborReader reader)
                 {
@@ -81,7 +81,7 @@ namespace SAIB.Cbor.Tests
                 Value = value;
             }
 
-            class CborConverter : CborConverterBase<SomeStruct>
+            sealed class CborConverter : CborConverterBase<SomeStruct>
             {
                 public override SomeStruct Read(ref CborReader reader)
                 {
@@ -101,7 +101,7 @@ namespace SAIB.Cbor.Tests
             RandomValue = 42
         }
 
-        class SomeEnumCborConverter : CborConverterBase<SomeEnum>
+        sealed class SomeEnumCborConverter : CborConverterBase<SomeEnum>
         {
             public override SomeEnum Read(ref CborReader reader)
             {
@@ -120,12 +120,12 @@ namespace SAIB.Cbor.Tests
             int Value { get; set; }
         }
 
-        class SomeInterfaceImpl : ISomeInterface
+        sealed class SomeInterfaceImpl : ISomeInterface
         {
             public int Value { get; set; }
         }
 
-        class SomeInterfaceCborConverter : CborConverterBase<ISomeInterface>
+        sealed class SomeInterfaceCborConverter : CborConverterBase<ISomeInterface>
         {
             public override ISomeInterface Read(ref CborReader reader)
             {

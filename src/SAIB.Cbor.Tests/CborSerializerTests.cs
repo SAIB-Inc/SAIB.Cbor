@@ -16,6 +16,9 @@ namespace SAIB.Cbor.Tests
         private const string SimpleObjectHexBuffer = "AF67426F6F6C65616EF56553427974650D64427974650C65496E7431360E6655496E7431360F65496E743332106655496E7433321165496E743634126655496E7436341366537472696E6766737472696E676653696E676C65FA41A1AE1466446F75626C65FB40363AE147AE147B67446563696D616CFC00000000000425D40000000000050000684461746554696D65C074323031342D30322D32315431393A30303A30305A64456E756D6656616C756531";
         private const string MultipleSimpleObjectHexBuffer = "AF67426F6F6C65616EF56553427974650D64427974650C65496E7431360E6655496E7431360F65496E743332106655496E7433321165496E743634126655496E7436341366537472696E6766737472696E676653696E676C65FA41A1AE1466446F75626C65FB40363AE147AE147B67446563696D616CFC00000000000425D40000000000050000684461746554696D65C074323031342D30322D32315431393A30303A30305A64456E756D6656616C756531AF67426F6F6C65616EF5655342797465183D6442797465183C65496E743136183E6655496E743136183F65496E74333218406655496E743332184165496E74363418426655496E743634184366537472696E6766737472696E676653696E676C65FA42875C2966446F75626C65FB40516CCCCCCCCCCD67446563696D616CFC00000000000AF1D90000000000050000684461746554696D65C074323031342D30322D32315431393A30303A30305A64456E756D6656616C756531";
 
+        private static readonly Type SimpleObjectType = typeof(SimpleObject);
+        private static readonly string[] HelloWorld = { "hello", "world" };
+
         private readonly static SimpleObject SimpleObject = new SimpleObject
         {
             Boolean = true,
@@ -105,7 +108,7 @@ namespace SAIB.Cbor.Tests
         public async Task SerializeObjectToMemoryStreamAsync()
         {
             MemoryStream stream = new MemoryStream();
-            await Cbor.SerializeAsync(SimpleObject, typeof(SimpleObject), stream, Options, token: TestContext.Current.CancellationToken);
+            await Cbor.SerializeAsync(SimpleObject, SimpleObjectType, stream, Options, token: TestContext.Current.CancellationToken);
             TestBuffer(stream.ToArray());
         }
 
@@ -121,7 +124,7 @@ namespace SAIB.Cbor.Tests
         public async Task SerializeMultipleObjectToMemoryStreamAsync()
         {
             MemoryStream stream = new MemoryStream();
-            await Cbor.SerializeMultipleAsync(SimpleObjectArray, typeof(SimpleObject), stream, Options, token: TestContext.Current.CancellationToken);
+            await Cbor.SerializeMultipleAsync(SimpleObjectArray, SimpleObjectType, stream, Options, token: TestContext.Current.CancellationToken);
             TestMultipleBuffer(stream.ToArray());
         }
 
@@ -214,7 +217,7 @@ namespace SAIB.Cbor.Tests
             {
                 using (FileStream stream = File.OpenWrite(tempFileName))
                 {
-                    await Cbor.SerializeAsync(SimpleObject, typeof(SimpleObject), stream, Options, token: TestContext.Current.CancellationToken);
+                    await Cbor.SerializeAsync(SimpleObject, SimpleObjectType, stream, Options, token: TestContext.Current.CancellationToken);
                 }
 
                 byte[] actualBuffer = File.ReadAllBytes(tempFileName);
@@ -235,7 +238,7 @@ namespace SAIB.Cbor.Tests
             {
                 using (FileStream stream = File.OpenWrite(tempFileName))
                 {
-                    await Cbor.SerializeMultipleAsync(SimpleObjectArray, typeof(SimpleObject), stream, Options, token: TestContext.Current.CancellationToken);
+                    await Cbor.SerializeMultipleAsync(SimpleObjectArray, SimpleObjectType, stream, Options, token: TestContext.Current.CancellationToken);
                 }
 
                 byte[] actualBuffer = File.ReadAllBytes(tempFileName);
@@ -259,7 +262,7 @@ namespace SAIB.Cbor.Tests
         public void DeserializeObjectFromSpan()
         {
             Span<byte> buffer = SimpleObjectHexBuffer.HexToBytes();
-            SimpleObject obj = (SimpleObject)Cbor.Deserialize(typeof(SimpleObject), buffer);
+            SimpleObject obj = (SimpleObject)Cbor.Deserialize(SimpleObjectType, buffer);
             TestSimpleObject(obj);
         }
 
@@ -275,7 +278,7 @@ namespace SAIB.Cbor.Tests
         public void DeserializeMultipleObjectFromSpan()
         {
             Span<byte> buffer = MultipleSimpleObjectHexBuffer.HexToBytes();
-            object[] objs = Cbor.DeserializeMultiple(typeof(SimpleObject), buffer);
+            object[] objs = Cbor.DeserializeMultiple(SimpleObjectType, buffer);
             TestMultipleSimpleObject(objs);
         }
 
@@ -294,7 +297,7 @@ namespace SAIB.Cbor.Tests
         {
             using (ByteBufferWriter bufferWriter = new ByteBufferWriter())
             {
-                Cbor.Serialize(SimpleObject, typeof(SimpleObject), bufferWriter, Options);
+                Cbor.Serialize(SimpleObject, SimpleObjectType, bufferWriter, Options);
                 TestBuffer(bufferWriter.WrittenSpan.ToArray());
             }
         }
@@ -315,7 +318,7 @@ namespace SAIB.Cbor.Tests
             using (ByteBufferWriter bufferWriter = new ByteBufferWriter())
             {
                 var list = SimpleObjectArray;
-                Cbor.SerializeMultiple(SimpleObjectArray, typeof(SimpleObject), bufferWriter, Options);
+                Cbor.SerializeMultiple(SimpleObjectArray, SimpleObjectType, bufferWriter, Options);
                 TestMultipleBuffer(bufferWriter.WrittenSpan.ToArray());
             }
         }
@@ -326,11 +329,11 @@ namespace SAIB.Cbor.Tests
         {
             using (ByteBufferWriter bufferWriter = new ByteBufferWriter())
             {
-                var input = new[] { "hello", "world" }
-                    .Where(x => x.StartsWith("h"));
+                var input = HelloWorld
+                    .Where(x => x.StartsWith('h'));
 
                 Cbor.Serialize(input, input.GetType(), bufferWriter, Options);
-                Assert.Equal("816568656C6C6F", BitConverter.ToString(bufferWriter.WrittenSpan.ToArray()).Replace("-", ""));
+                Assert.Equal("816568656C6C6F", Convert.ToHexString(bufferWriter.WrittenSpan.ToArray()));
 
                 var deserialized = Cbor.Deserialize(input.GetType(), bufferWriter.WrittenSpan, Options);
                 var list = Assert.IsType<List<string>>(deserialized);
@@ -346,7 +349,7 @@ namespace SAIB.Cbor.Tests
                 IEnumerable<string> input = [];
 
                 Cbor.Serialize(input, input.GetType(), bufferWriter, Options);
-                Assert.Equal("80", BitConverter.ToString(bufferWriter.WrittenSpan.ToArray()).Replace("-", ""));
+                Assert.Equal("80", Convert.ToHexString(bufferWriter.WrittenSpan.ToArray()));
 
                 var deserialized = Cbor.Deserialize(input.GetType(), bufferWriter.WrittenSpan, Options);
                 var array = Assert.IsType<string[]>(deserialized);
@@ -362,7 +365,7 @@ namespace SAIB.Cbor.Tests
                 IEnumerable<string> input = ["hello"];
 
                 Cbor.Serialize(input, input.GetType(), bufferWriter, Options);
-                Assert.Equal("816568656C6C6F", BitConverter.ToString(bufferWriter.WrittenSpan.ToArray()).Replace("-", ""));
+                Assert.Equal("816568656C6C6F", Convert.ToHexString(bufferWriter.WrittenSpan.ToArray()));
 
                 var deserialized = Cbor.Deserialize(input.GetType(), bufferWriter.WrittenSpan, Options);
                 var list = Assert.IsType<List<string>>(deserialized);
@@ -378,7 +381,7 @@ namespace SAIB.Cbor.Tests
                 IEnumerable<string> input = ["hello", "world"];
 
                 Cbor.Serialize(input, input.GetType(), bufferWriter, Options);
-                Assert.Equal("826568656C6C6F65776F726C64", BitConverter.ToString(bufferWriter.WrittenSpan.ToArray()).Replace("-", ""));
+                Assert.Equal("826568656C6C6F65776F726C64", Convert.ToHexString(bufferWriter.WrittenSpan.ToArray()));
 
                 var deserialized = Cbor.Deserialize(input.GetType(), bufferWriter.WrittenSpan, Options);
                 var list = Assert.IsType<List<string>>(deserialized);
@@ -536,7 +539,7 @@ namespace SAIB.Cbor.Tests
         {
             string tempFileName = Path.GetTempFileName();
             var o = new RecursiveStructure();
-            
+
             try
             {
                 {
@@ -552,26 +555,26 @@ namespace SAIB.Cbor.Tests
                 File.Delete(tempFileName);
             }
         }
-        
-        private void TestBuffer(byte[] actualBuffer, string expectedHexBuffer)
+
+        private static void TestBuffer(byte[] actualBuffer, string expectedHexBuffer)
         {
-            string actualHexBuffer = BitConverter.ToString(actualBuffer).Replace("-", "");
+            string actualHexBuffer = Convert.ToHexString(actualBuffer);
             Assert.Equal(expectedHexBuffer, actualHexBuffer);
         }
-        
-        private void TestBuffer(byte[] actualBuffer)
+
+        private static void TestBuffer(byte[] actualBuffer)
         {
-            string actualHexBuffer = BitConverter.ToString(actualBuffer).Replace("-", "");
+            string actualHexBuffer = Convert.ToHexString(actualBuffer);
             Assert.Equal(SimpleObjectHexBuffer, actualHexBuffer);
         }
 
-        private void TestMultipleBuffer(byte[] actualBuffer)
+        private static void TestMultipleBuffer(byte[] actualBuffer)
         {
-            string actualHexBuffer = BitConverter.ToString(actualBuffer).Replace("-", "");
+            string actualHexBuffer = Convert.ToHexString(actualBuffer);
             Assert.Equal(MultipleSimpleObjectHexBuffer, actualHexBuffer);
         }
 
-        private void TestSimpleObject2(SimpleObject obj)
+        private static void TestSimpleObject2(SimpleObject obj)
         {
             Assert.NotNull(obj);
             Assert.True(obj.Boolean);
@@ -591,7 +594,7 @@ namespace SAIB.Cbor.Tests
             Assert.Equal(EnumTest.Value1, obj.Enum);
         }
 
-        private void TestSimpleObject(SimpleObject obj)
+        private static void TestSimpleObject(SimpleObject obj)
         {
             Assert.NotNull(obj);
             Assert.True(obj.Boolean);
@@ -611,7 +614,7 @@ namespace SAIB.Cbor.Tests
             Assert.Equal(EnumTest.Value1, obj.Enum);
         }
 
-        private void TestMultipleSimpleObject(object[] objs)
+        private static void TestMultipleSimpleObject(object[] objs)
         {
             TestSimpleObject((SimpleObject)objs[0]);
             TestSimpleObject2((SimpleObject)objs[1]);

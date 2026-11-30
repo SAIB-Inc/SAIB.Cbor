@@ -9,7 +9,7 @@ namespace SAIB.Cbor.Util
         private readonly ReadOnlyMemory<byte> _buffer;
         public ReadOnlyMemory<byte> Buffer => _buffer;
 
-        public static RawString Empty = new RawString(new ReadOnlyMemory<byte>());
+        public static readonly RawString Empty = new RawString(new ReadOnlyMemory<byte>());
 
         public RawString(string str, Encoding? encoding = null)
         {
@@ -59,5 +59,9 @@ namespace SAIB.Cbor.Util
         {
             return Encoding.UTF8.GetString(_buffer.Span);
         }
+
+        public static bool operator ==(RawString left, RawString right) => left.Equals(right);
+
+        public static bool operator !=(RawString left, RawString right) => !left.Equals(right);
     }
 }

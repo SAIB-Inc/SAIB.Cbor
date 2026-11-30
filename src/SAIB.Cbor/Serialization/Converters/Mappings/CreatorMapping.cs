@@ -13,13 +13,13 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
     [RequiresDynamicCode(TrimMessages.MappingCode)]
     public class CreatorMapping : ICreatorMapping
     {
-        private bool _isInitialized = false;
+        private bool _isInitialized;
         private readonly IObjectMapping _objectMapping;
         private readonly Delegate _delegate;
         private readonly ParameterInfo[] _parameters;
-        private List<RawString>? _memberNames = null;
-        private List<int>? _memberIndexes = null;
-        private List<object?>? _defaultValues = null;
+        private List<RawString>? _memberNames;
+        private List<int>? _memberIndexes;
+        private List<object?>? _defaultValues;
 
         public IReadOnlyCollection<RawString>? MemberNames
         {
@@ -165,7 +165,7 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
                                         {
                                             memberMapping = memberMappings
                                                 .Where(m => !(m is IDiscriminatorMapping))
-                                                .FirstOrDefault(m => string.Compare(m.MemberName, parameter.Name, ignoreCase: true) == 0);
+                                                .FirstOrDefault(m => string.Equals(m.MemberName, parameter.Name, StringComparison.OrdinalIgnoreCase));
 
                                             if (memberMapping == null || memberMapping.MemberName == null)
                                             {
@@ -179,7 +179,7 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
                                         else
                                         {
                                             memberMapping = memberMappings
-                                                .FirstOrDefault(m => string.Compare(m.MemberName, _memberNames[i].ToString(), ignoreCase: true) == 0);
+                                                .FirstOrDefault(m => string.Equals(m.MemberName, _memberNames[i].ToString(), StringComparison.OrdinalIgnoreCase));
 
                                             if (memberMapping == null)
                                             {
@@ -229,7 +229,7 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
                                         {
                                             memberMapping = memberMappings
                                                 .Where(m => !(m is IDiscriminatorMapping))
-                                                .FirstOrDefault(m => string.Compare(m.MemberInfo!.Name, parameter.Name, ignoreCase: true) == 0);
+                                                .FirstOrDefault(m => string.Equals(m.MemberInfo!.Name, parameter.Name, StringComparison.OrdinalIgnoreCase));
 
                                             if (memberMapping == null || !memberMapping.MemberIndex.HasValue)
                                             {

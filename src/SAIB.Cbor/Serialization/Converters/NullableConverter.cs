@@ -10,7 +10,7 @@
         }
 
         public override T? Read(ref CborReader reader)
-        { 
+        {
             if (reader.ReadNull())
             {
                 return default;

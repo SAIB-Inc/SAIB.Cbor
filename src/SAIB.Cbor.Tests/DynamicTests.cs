@@ -28,7 +28,7 @@ namespace SAIB.Cbor.Tests
         {
             const string hexBuffer =
                 "A666537472696E6763666F6F664E756D626572FB40283D70A3D70A3D64426F6F6CF5644E756C6CF6654172726179820102664F626A656374A162496401";
-            
+
             dynamic obj = new CborObject();
             obj.String = "foo";
             obj.Number = 12.12;

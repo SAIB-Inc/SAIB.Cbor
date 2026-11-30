@@ -7,18 +7,18 @@ namespace SAIB.Cbor.Tests
 {
     public class ArrayIndefiniteLengthTests
     {
-        private class ObjectWithProperty
+        private sealed class ObjectWithProperty
         {
             public List<int> List { get; set; }
         }
 
-        private class ObjectWithPropertyWithDefiniteAttribute
+        private sealed class ObjectWithPropertyWithDefiniteAttribute
         {
             [CborLengthMode(LengthMode = LengthMode.DefiniteLength)]
             public List<int> List { get; set; }
         }
 
-        private class ObjectWithPropertyWithIndefiniteAttribute
+        private sealed class ObjectWithPropertyWithIndefiniteAttribute
         {
             [CborLengthMode(LengthMode = LengthMode.IndefiniteLength)]
             public List<int> List { get; set; }
@@ -43,7 +43,7 @@ namespace SAIB.Cbor.Tests
         {
             ObjectWithPropertyWithIndefiniteAttribute obj = new ObjectWithPropertyWithIndefiniteAttribute
             {
-                List = new List<int> { 1, 2, 3}
+                List = new List<int> { 1, 2, 3 }
             };
 
             const string hexBuffer = "A1644C6973749F010203FF";

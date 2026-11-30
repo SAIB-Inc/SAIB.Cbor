@@ -24,7 +24,7 @@ namespace SAIB.Cbor.Serialization.Conventions
 
         public bool AnyConvention()
         {
-            return _conventions.Count != 0;
+            return !_conventions.IsEmpty;
         }
 
         /// <summary>
@@ -35,10 +35,7 @@ namespace SAIB.Cbor.Serialization.Conventions
         /// <param name="convention">The convention.</param>
         public void RegisterConvention(IDiscriminatorConvention convention)
         {
-            if (convention == null)
-            {
-                throw new ArgumentNullException(nameof(convention));
-            }
+            ArgumentNullException.ThrowIfNull(convention);
 
             _conventions.Push(convention);
         }

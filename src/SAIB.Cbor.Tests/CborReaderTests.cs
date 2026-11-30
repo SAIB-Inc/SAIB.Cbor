@@ -429,7 +429,7 @@ namespace SAIB.Cbor.Tests
         [InlineData("626162", ' ', typeof(CborException))] // "ab"
         public void ReadChar(string hexBuffer, char expectedValue, Type expectedExceptionType)
         {
-             Helper.TestRead(nameof(CborReader.ReadChar), hexBuffer, expectedValue, expectedExceptionType);
+            Helper.TestRead(nameof(CborReader.ReadChar), hexBuffer, expectedValue, expectedExceptionType);
         }
 
         [Fact]

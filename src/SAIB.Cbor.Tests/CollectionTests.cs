@@ -119,7 +119,7 @@ namespace SAIB.Cbor.Tests
         public void WriteEmptyArray()
         {
             string hexBuffer = "80";
-            int[] array = { };
+            int[] array = Array.Empty<int>();
             Helper.TestWrite(array, hexBuffer);
         }
 

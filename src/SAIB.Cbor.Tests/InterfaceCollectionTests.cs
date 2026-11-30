@@ -6,7 +6,7 @@ namespace SAIB.Cbor.Tests
 {
     public class InterfaceCollectionTests
     {
-        private class ObjectWithIList
+        private sealed class ObjectWithIList
         {
             public IList<int> Collection { get; set; }
         }
@@ -27,7 +27,7 @@ namespace SAIB.Cbor.Tests
             Helper.TestWrite(obj, hexBuffer);
         }
 
-        private class ObjectWithICollection
+        private sealed class ObjectWithICollection
         {
             public ICollection<int> Collection { get; set; }
         }
@@ -48,7 +48,7 @@ namespace SAIB.Cbor.Tests
             Helper.TestWrite(obj, hexBuffer);
         }
 
-        private class ObjectWithIEnumerable
+        private sealed class ObjectWithIEnumerable
         {
             public IEnumerable<int> Collection { get; set; }
         }
@@ -69,7 +69,7 @@ namespace SAIB.Cbor.Tests
             Helper.TestWrite(obj, hexBuffer);
         }
 
-        private class ObjectWithIReadOnlyList
+        private sealed class ObjectWithIReadOnlyList
         {
             public IReadOnlyList<int> Collection { get; set; }
         }
@@ -83,14 +83,14 @@ namespace SAIB.Cbor.Tests
             Assert.NotNull(obj);
             Assert.NotNull(obj.Collection);
             Assert.IsType<List<int>>(obj.Collection);
-            Assert.Equal(2, obj.Collection.Count());
+            Assert.Equal(2, obj.Collection.Count);
             Assert.Equal(12, obj.Collection.ElementAt(0));
             Assert.Equal(13, obj.Collection.ElementAt(1));
 
             Helper.TestWrite(obj, hexBuffer);
         }
 
-        private class ObjectWithIReadOnlyCollection
+        private sealed class ObjectWithIReadOnlyCollection
         {
             public IReadOnlyCollection<int> Collection { get; set; }
         }
@@ -104,14 +104,14 @@ namespace SAIB.Cbor.Tests
             Assert.NotNull(obj);
             Assert.NotNull(obj.Collection);
             Assert.IsType<List<int>>(obj.Collection);
-            Assert.Equal(2, obj.Collection.Count());
+            Assert.Equal(2, obj.Collection.Count);
             Assert.Equal(12, obj.Collection.ElementAt(0));
             Assert.Equal(13, obj.Collection.ElementAt(1));
 
             Helper.TestWrite(obj, hexBuffer);
         }
 
-        private class ObjectWithISet
+        private sealed class ObjectWithISet
         {
             public ISet<int> Collection { get; set; }
         }
@@ -132,7 +132,7 @@ namespace SAIB.Cbor.Tests
             Helper.TestWrite(obj, hexBuffer);
         }
 
-        private class ObjectWithIDictionary
+        private sealed class ObjectWithIDictionary
         {
             public IDictionary<int, int> Collection { get; set; }
         }
@@ -145,7 +145,7 @@ namespace SAIB.Cbor.Tests
 
             Assert.NotNull(obj);
             Assert.NotNull(obj.Collection);
-            Assert.IsType<Dictionary<int,int>>(obj.Collection);
+            Assert.IsType<Dictionary<int, int>>(obj.Collection);
             Assert.Equal(2, obj.Collection.Count);
             Assert.Equal(12, obj.Collection[12]);
             Assert.Equal(13, obj.Collection[13]);

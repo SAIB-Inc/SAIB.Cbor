@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Dynamic;
+using System.Globalization;
 
 namespace SAIB.Cbor.ObjectModel
 {
@@ -20,9 +21,9 @@ namespace SAIB.Cbor.ObjectModel
         public virtual T Value<T>()
         {
             throw new NotSupportedException(
-                string.Format("type {0} not supported in {1}", typeof(T).Name, GetType().Name));
+                string.Format(CultureInfo.InvariantCulture, "type {0} not supported in {1}", typeof(T).Name, GetType().Name));
         }
-        
+
         public static implicit operator CborValue(string? value)
         {
             return value == null ? (CborValue)Null : (CborString)value;
@@ -235,5 +236,5 @@ namespace SAIB.Cbor.ObjectModel
             CborReader reader = new CborReader(buffer.WrittenSpan);
             return cborValueConverter.Read(ref reader);
         }
-}
+    }
 }

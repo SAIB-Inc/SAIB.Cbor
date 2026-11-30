@@ -15,10 +15,10 @@ namespace SAIB.Cbor.Tests.Issues
         }
         public class Conversation
         {
-            [CborProperty("id")]
+            [CborProperty(nameof(id))]
             [CborIgnoreIfDefault]
             public int id { get; set; }
-            [CborProperty("participants")]
+            [CborProperty(nameof(participants))]
             public List<Participant> participants { get; set; }
         }
 
@@ -71,7 +71,7 @@ namespace SAIB.Cbor.Tests.Issues
         {
             var json = @"{""result"":[{""participants"":[{""id"":71,""user"":{""id"":""j1f"",""name"":""Jørgen""}},{""id"":72,""user"":{""id"":""n2h"",""name"":""Jeromy""}},{""id"":73,""user"":{""id"":""q3k"",""name"":""Maggie""}}]}]}";
             var ws = JsonConvert.DeserializeObject<WebserviceResponse<List<Conversation>>>(json);
-            
+
             var actual = Helper.Write(ws, CborOptions.Default);
 
             var ex = Record.Exception(() =>

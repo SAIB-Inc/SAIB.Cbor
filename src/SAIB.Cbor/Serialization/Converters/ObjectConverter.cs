@@ -68,7 +68,7 @@ namespace SAIB.Cbor.Serialization.Converters
         private readonly Func<T>? _constructor;
         private readonly bool _isInterfaceOrAbstract;
         private readonly bool _isStruct;
-        private readonly IDiscriminatorConvention? _discriminatorConvention = null;
+        private readonly IDiscriminatorConvention? _discriminatorConvention;
 
         public IReadOnlyList<IMemberConverter> MemberConvertersForWrite => _memberConvertersForWrite;
         public ByteBufferDictionary<IMemberConverter> MemberConvertersForRead => _memberConvertersForRead;
@@ -181,7 +181,7 @@ namespace SAIB.Cbor.Serialization.Converters
                 case CborObjectFormat.StringKeyMap:
                     {
                         context.creatorValues = _objectMapping.CreatorMapping != null ? new() : null;
-                        context.regularValues = _objectMapping.CreatorMapping != null ? new () : null;
+                        context.regularValues = _objectMapping.CreatorMapping != null ? new() : null;
                         reader.ReadMap(this, ref context);
                     }
                     break;

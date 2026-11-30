@@ -130,7 +130,7 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
                 {
                     CborConstructorAttribute? constructorAttribute = constructorInfo.GetCustomAttribute<CborConstructorAttribute>();
                     CreatorMapping creatorMapping = objectMapping.MapCreator(constructorInfo);
-                    if (constructorAttribute != null )
+                    if (constructorAttribute != null)
                     {
                         if (constructorAttribute.MemberNames != null)
                         {
@@ -187,7 +187,7 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
             }
         }
 
-        private void ProcessDefaultValue<T>(MemberInfo memberInfo, MemberMapping<T> memberMapping)
+        private static void ProcessDefaultValue<T>(MemberInfo memberInfo, MemberMapping<T> memberMapping)
         {
             DefaultValueAttribute? defaultValueAttribute = memberInfo.GetCustomAttribute<DefaultValueAttribute>();
             if (defaultValueAttribute != null)
@@ -202,7 +202,7 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
         }
 
         [RequiresUnreferencedCode(TrimMessages.Mapping)]
-        private void ProcessShouldSerializeMethod<T>(MemberMapping<T> memberMapping)
+        private static void ProcessShouldSerializeMethod<T>(MemberMapping<T> memberMapping)
         {
             string shouldSerializeMethodName = "ShouldSerialize" + memberMapping.MemberInfo.Name;
             Type? objectType = memberMapping.MemberInfo.DeclaringType;
@@ -212,7 +212,7 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
                 return;
             }
 
-            MethodInfo? shouldSerializeMethodInfo = objectType.GetMethod(shouldSerializeMethodName, new Type[] { });
+            MethodInfo? shouldSerializeMethodInfo = objectType.GetMethod(shouldSerializeMethodName, Type.EmptyTypes);
             if (shouldSerializeMethodInfo != null &&
                 shouldSerializeMethodInfo.IsPublic &&
                 shouldSerializeMethodInfo.ReturnType == typeof(bool))
@@ -221,15 +221,15 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
                 ParameterExpression objParameter = Expression.Parameter(typeof(object), "obj");
                 Expression<Func<object, bool>> lambdaExpression = Expression.Lambda<Func<object, bool>>(
                     Expression.Call(
-                        Expression.Convert(objParameter, objectType), 
-                        shouldSerializeMethodInfo), 
+                        Expression.Convert(objParameter, objectType),
+                        shouldSerializeMethodInfo),
                     objParameter);
 
                 memberMapping.SetShouldSerializeMethod(lambdaExpression.Compile());
             }
         }
 
-        private void ProcessLengthMode<T>(MemberInfo memberInfo, MemberMapping<T> memberMapping)
+        private static void ProcessLengthMode<T>(MemberInfo memberInfo, MemberMapping<T> memberMapping)
         {
             CborLengthModeAttribute? lengthModeAttribute = memberInfo.GetCustomAttribute<CborLengthModeAttribute>();
             if (lengthModeAttribute != null)
@@ -238,7 +238,7 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
             }
         }
 
-        private void ProcessRequired<T>(MemberInfo memberInfo, MemberMapping<T> memberMapping)
+        private static void ProcessRequired<T>(MemberInfo memberInfo, MemberMapping<T> memberMapping)
         {
             CborRequiredAttribute? jsonRequiredAttribute = memberInfo.GetCustomAttribute<CborRequiredAttribute>();
             if (jsonRequiredAttribute != null)
@@ -247,7 +247,7 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
             }
         }
 
-        private Action<T> GenerateCallbackDelegate<T>(MethodInfo methodInfo)
+        private static Action<T> GenerateCallbackDelegate<T>(MethodInfo methodInfo)
         {
             // obj => obj.Callback()
             ParameterExpression objParameter = Expression.Parameter(typeof(T), "obj");

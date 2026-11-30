@@ -10,6 +10,8 @@ namespace SAIB.Cbor.Tests
 {
     public class StreamExtensionsTests
     {
+        private static readonly int[] ZeroAndKilobyte = { 0, 1024 };
+
         public class NoSeekStream : Stream
         {
             private ReadOnlyMemory<byte> _memory;
@@ -206,7 +208,7 @@ namespace SAIB.Cbor.Tests
             else
             {
                 int[] actual = await Cbor.DeserializeMultipleAsync<int>(stream, token: TestContext.Current.CancellationToken);
-                Assert.Equal(new int[] { 0, 1024 }, actual);
+                Assert.Equal(ZeroAndKilobyte, actual);
             }
 
             Assert.Equal(stream.Length, stream.Position);

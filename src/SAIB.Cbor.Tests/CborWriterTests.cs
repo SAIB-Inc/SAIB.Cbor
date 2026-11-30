@@ -312,7 +312,7 @@ namespace SAIB.Cbor.Tests
                 }
                 writer.WriteUInt32(1563049435);
 
-                Assert.Equal(hexBuffer, BitConverter.ToString(buffer.WrittenSpan.ToArray()).Replace("-", ""));
+                Assert.Equal(hexBuffer, Convert.ToHexString(buffer.WrittenSpan.ToArray()));
             }
         }
 

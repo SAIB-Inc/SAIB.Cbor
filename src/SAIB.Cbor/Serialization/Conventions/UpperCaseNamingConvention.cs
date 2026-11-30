@@ -15,7 +15,7 @@ namespace SAIB.Cbor.Serialization.Conventions
         /// <returns>Property name according convention</returns>
         public string GetPropertyName(MemberInfo member)
         {
-            return member.Name.ToUpper();
+            return member.Name.ToUpperInvariant();
         }
     }
 }

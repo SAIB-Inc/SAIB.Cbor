@@ -2,12 +2,32 @@
 using Xunit;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace SAIB.Cbor.Tests
 {
 
     public class CborValueTests
     {
+        private static readonly int[] OneTwoThree = { 1, 2, 3 };
+
+        [Fact]
+        public void ObjectModelToStringKeepsItsText()
+        {
+            CultureInfo original = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = new CultureInfo("fr-FR");
+                CborObject obj = new CborObject();
+                obj["k"] = new CborArray(1, -2, new CborByteString(new byte[] { 0xAB, 0x01 }), "x");
+                Assert.Equal("{\"k\":[1,-2,h'AB01',\"x\"]}", obj.ToString());
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = original;
+            }
+        }
+
         [Fact]
         public void FromObject()
         {
@@ -208,7 +228,7 @@ namespace SAIB.Cbor.Tests
             Assert.Equal(new CborArray(1, 2, 3), actual);
         }
 
-        class Foo
+        sealed class Foo
         {
             public int Id { get; set; }
             public string Name { get; set; }
@@ -218,15 +238,15 @@ namespace SAIB.Cbor.Tests
         public void FromClassArray()
         {
             Foo[] array =
-            { 
-                new Foo 
-                { 
-                    Id = 1, 
+            {
+                new Foo
+                {
+                    Id = 1,
                     Name = "foo"
-                }, 
-                new Foo 
-                { 
-                    Id = 2, 
+                },
+                new Foo
+                {
+                    Id = 2,
                     Name = "bar"
                 }
             };
@@ -260,7 +280,7 @@ namespace SAIB.Cbor.Tests
         {
             CborArray array = new CborArray(1, 2, 3);
             int[] actual = array.ToCollection<int[]>();
-            Assert.Equal(new[] { 1, 2, 3 }, actual);
+            Assert.Equal(OneTwoThree, actual);
         }
 
         [Fact]

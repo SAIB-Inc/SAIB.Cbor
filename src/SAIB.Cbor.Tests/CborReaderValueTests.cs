@@ -1,6 +1,7 @@
 ﻿using SAIB.Cbor.ObjectModel;
 using Xunit;
 using System;
+using System.Globalization;
 using System.Linq;
 
 namespace SAIB.Cbor.Tests
@@ -97,7 +98,7 @@ namespace SAIB.Cbor.Tests
         [InlineData("8401020304", "1,2,3,4", null)]
         public void ReadInt32List(string hexBuffer, string expectedValue, Type expectedExceptionType)
         {
-            CborArray array = new CborArray(expectedValue.Split(',').Select(s => (CborValue)int.Parse(s)));
+            CborArray array = new CborArray(expectedValue.Split(',').Select(s => (CborValue)int.Parse(s, CultureInfo.InvariantCulture)));
             Helper.TestRead(hexBuffer, array, expectedExceptionType);
         }
 

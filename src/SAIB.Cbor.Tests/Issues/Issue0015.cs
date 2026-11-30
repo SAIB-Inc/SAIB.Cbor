@@ -9,13 +9,13 @@ namespace SAIB.Cbor.Tests.Issues
 
     public class Issue0015
     {
-        private class Tree
+        private sealed class Tree
         {
             [CborProperty("age")]
             public readonly int _age;
 
             [CborIgnore]
-            public long Age2 => 5;
+            public long Age2 => _age;
 
             [CborConstructor]
             public Tree(int age)
@@ -35,13 +35,13 @@ namespace SAIB.Cbor.Tests.Issues
             Assert.Equal(12, tree._age);
         }
 
-        private class Tree2
+        private sealed class Tree2
         {
             [CborProperty("age")]
             public readonly int _age;
 
             [CborIgnore]
-            public int Age2 => 5;
+            public int Age2 => _age;
 
             [CborConstructor]
             public Tree2(int age)

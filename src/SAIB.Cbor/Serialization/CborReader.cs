@@ -939,7 +939,7 @@ namespace SAIB.Cbor.Serialization
             int positionBefore = _currentPos;
             var stateBefore = _state;
             var headerBefore = _header;
-            
+
             int headerOffset = _state == CborReaderState.Header ? 1 : 0;
             int currentDataItemPos = _currentPos - headerOffset;
 
@@ -1075,8 +1075,7 @@ namespace SAIB.Cbor.Serialization
         [SkipLocalsInit]
         public void SkipDataItem(int maxDepth)
         {
-            if (maxDepth < 0)
-                throw new ArgumentOutOfRangeException(nameof(maxDepth));
+            ArgumentOutOfRangeException.ThrowIfNegative(maxDepth);
 
             Span<SkipFrame> frames = stackalloc SkipFrame[(int)Math.Min((long)maxDepth + 1, 32)];
             frames[0] = new SkipFrame { Remaining = 1, MajorType = CborMajorType.SemanticTag };

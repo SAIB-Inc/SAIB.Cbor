@@ -174,7 +174,7 @@ namespace SAIB.Cbor.Tests
             Assert.NotNull(obj);
         }
 
-        public class ObjectWithStaticField
+        internal sealed class ObjectWithStaticField
         {
             [CborProperty]
             public static int Id = 1;
@@ -220,7 +220,7 @@ namespace SAIB.Cbor.Tests
             Assert.NotNull(obj);
         }
 
-        private class Tree
+        private sealed class Tree
         {
             public const string Id = "Tree.class";
             public readonly string Name = "LemonTree";

@@ -9,7 +9,7 @@ namespace SAIB.Cbor.Util
 {
     public class ByteBufferWriter : IBufferWriter<byte>, IDisposable
     {
-        private readonly byte[] _emptyBuffer = new byte[0];
+        private readonly byte[] _emptyBuffer = Array.Empty<byte>();
 
         private byte[] _buffer;
         private int _size;
@@ -28,6 +28,7 @@ namespace SAIB.Cbor.Util
 
         public void Dispose()
         {
+            GC.SuppressFinalize(this);
             if (!ReferenceEquals(_buffer, _emptyBuffer))
             {
                 ArrayPool<byte>.Shared.Return(_buffer);
@@ -39,7 +40,7 @@ namespace SAIB.Cbor.Util
         public void Advance(int count)
         {
             if (count < 0)
-                throw new ArgumentException(nameof(count));
+                throw new ArgumentException("The count must not be negative.", nameof(count));
 
             if (_size > _buffer.Length - count)
                 throw new InvalidOperationException();
@@ -64,7 +65,7 @@ namespace SAIB.Cbor.Util
         private void CheckAndResizeBuffer(int sizeHint)
         {
             if (sizeHint < 0)
-                throw new ArgumentException(nameof(sizeHint));
+                throw new ArgumentException("The size hint must not be negative.", nameof(sizeHint));
 
             if (sizeHint == 0)
             {

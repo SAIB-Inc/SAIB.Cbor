@@ -51,7 +51,7 @@ namespace SAIB.Cbor.Tests
 
         [Fact]
         public void ReadNestedStruct()
-        {            
+        {
             const string hexBuffer = "A261410B6142A261410C61420D";
             FieldSerializationClassWithStruct strct = Helper.Read<FieldSerializationClassWithStruct>(hexBuffer);
 

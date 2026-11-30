@@ -10,7 +10,7 @@ namespace SAIB.Cbor.Tests.Issues
 
     public class Issue0014
     {
-        private class Tree
+        private sealed class Tree
         {
             [CborProperty("age")]
             public int Age { get; }

@@ -176,7 +176,7 @@ namespace SAIB.Cbor
                 }
                 else
                 {
-                    return new T[0];
+                    return Array.Empty<T>();
                 }
             }
 
@@ -219,7 +219,7 @@ namespace SAIB.Cbor
                 }
                 else
                 {
-                    return new object[0];
+                    return Array.Empty<object>();
                 }
             }
 

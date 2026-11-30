@@ -60,7 +60,7 @@ namespace SAIB.Cbor.ObjectModel
             {
                 if (separator)
                 {
-                    sb.Append(",");
+                    sb.Append(',');
                 }
 
                 separator = true;
@@ -68,7 +68,7 @@ namespace SAIB.Cbor.ObjectModel
                 sb.Append(value ?? Null);
             }
 
-            sb.Append("]");
+            sb.Append(']');
 
             return sb.ToString();
         }
@@ -149,10 +149,7 @@ namespace SAIB.Cbor.ObjectModel
 
         public bool Equals(CborArray? other)
         {
-            if (other == null)
-            {
-                throw new ArgumentNullException(nameof(other));
-            }
+            ArgumentNullException.ThrowIfNull(other);
             return _values.SequenceEqual(other._values);
         }
 
@@ -189,7 +186,7 @@ namespace SAIB.Cbor.ObjectModel
         }
 
         [RequiresUnreferencedCode(TrimMessages.Mapping)]
-        public T ToCollection<T>(CborOptions? options = null) 
+        public T ToCollection<T>(CborOptions? options = null)
             where T : ICollection
         {
             options ??= CborOptions.Default;

@@ -29,7 +29,7 @@ namespace SAIB.Cbor.Tests
             byte[] buffer = hexBuffer.HexToBytes();
             CborReader spanReader = new CborReader(buffer.AsSpan());
             ICborConverter<T> converter = options.Registry.ConverterRegistry.Lookup<T>();
-            
+
             T value = converter.Read(ref spanReader);
 
             CborReader sequenceReader = new CborReader(new ReadOnlySequence<byte>(buffer));
@@ -123,7 +123,7 @@ namespace SAIB.Cbor.Tests
                 CborWriter writer = new CborWriter(bufferWriter);
                 ICborConverter<T> converter = options.Registry.ConverterRegistry.Lookup<T>();
                 converter.Write(ref writer, value);
-                return BitConverter.ToString(bufferWriter.WrittenSpan.ToArray()).Replace("-", "");
+                return Convert.ToHexString(bufferWriter.WrittenSpan.ToArray());
             }
         }
 
@@ -177,13 +177,13 @@ namespace SAIB.Cbor.Tests
         {
             byte[] buffer = hexBuffer.HexToBytes();
             CborReader spanReader = new CborReader(buffer.AsSpan());
-            MethodInfo method = typeof(CborReader).GetMethod(methodName, new Type[0] { });
+            MethodInfo method = typeof(CborReader).GetMethod(methodName, Type.EmptyTypes);
             var functor = CreateMethodFunctor<CborReaderFunctor<T>>(method);
             T value = functor(spanReader);
 
             CborReader sequenceReader = new CborReader(new ReadOnlySequence<byte>(buffer));
             T sequenceValue = functor(sequenceReader);
-            
+
             CborReader fragmentizedSequenceReader = new CborReader(Fragmentize(buffer));
             T fragmentizedSequenceValue = functor(fragmentizedSequenceReader);
 
@@ -277,7 +277,7 @@ namespace SAIB.Cbor.Tests
                 var counter = new CountingBufferWriter();
                 write(new CborWriter(counter), value);
                 Assert.Equal((long)bufferWriter.WrittenSpan.Length, counter.WrittenCount);
-                return BitConverter.ToString(bufferWriter.WrittenSpan.ToArray()).Replace("-", "");
+                return Convert.ToHexString(bufferWriter.WrittenSpan.ToArray());
             }
         }
 
@@ -323,7 +323,7 @@ namespace SAIB.Cbor.Tests
                 .ToArray();
 
             MethodCallExpression methodCallExpr = Expression.Call(objParam, method, argParams);
-        
+
             Expression returnExpr = methodCallExpr;
             if (invokeMethod.ReturnType != methodCallExpr.Type)
             {
@@ -331,7 +331,7 @@ namespace SAIB.Cbor.Tests
             }
 
             Expression<TDelegate> lambda = Expression.Lambda<TDelegate>(
-                returnExpr, 
+                returnExpr,
                 new[] { objParam }.Concat(argParams));
 
             return lambda.Compile();
@@ -352,7 +352,7 @@ namespace SAIB.Cbor.Tests
             return writer.AsReadOnlySequence;
         }
 
-        class FakePool : MemoryPool<byte>
+        sealed class FakePool : MemoryPool<byte>
         {
             public override int MaxBufferSize => 1;
 
@@ -369,7 +369,7 @@ namespace SAIB.Cbor.Tests
             {
             }
 
-            class Lease : IMemoryOwner<byte>
+            sealed class Lease : IMemoryOwner<byte>
             {
                 public Memory<byte> Memory { get; }
 

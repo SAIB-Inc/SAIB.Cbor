@@ -21,7 +21,7 @@ namespace SAIB.Cbor.Tests.Issues
         public void Test()
         {
             CborOptions options = new CborOptions();
-            options.Registry.DiscriminatorConventionRegistry.RegisterType(typeof(DummyMessageParticle));
+            options.Registry.DiscriminatorConventionRegistry.RegisterType<DummyMessageParticle>();
 
             // {"nonce": 2181035975144481159, "_t": "radix.particles.message"}
             const string hexBuffer = "A2656E6F6E63651B1E4498A9ECD5A187625F747772616469782E7061727469636C65732E6D657373616765";

@@ -10,7 +10,7 @@ namespace SAIB.Cbor.Tests
         [Fact]
         public void WriteImmutableArrayOfInt32()
         {
-            ImmutableArray<int> value = ImmutableArray.CreateRange(new[] { 1, 2, 3 });
+            ImmutableArray<int> value = ImmutableArray.Create(1, 2, 3);
             const string expectedHexBuffer = "83010203";
             Helper.TestWrite(value, expectedHexBuffer);
         }
@@ -18,7 +18,7 @@ namespace SAIB.Cbor.Tests
         [Fact]
         public void ReadImmutableArrayOfInt32()
         {
-            ImmutableArray<int> expectedValue = ImmutableArray.CreateRange(new[] { 1, 2, 3 });
+            ImmutableArray<int> expectedValue = ImmutableArray.Create(1, 2, 3);
             const string hexBuffer = "83010203";
             Helper.TestRead(hexBuffer, expectedValue);
         }
@@ -26,7 +26,7 @@ namespace SAIB.Cbor.Tests
         [Fact]
         public void WriteImmutableListOfInt32()
         {
-            ImmutableList<int> value = ImmutableList.CreateRange(new[] { 1, 2, 3 });
+            ImmutableList<int> value = ImmutableList.Create(1, 2, 3);
             const string expectedHexBuffer = "83010203";
             Helper.TestWrite(value, expectedHexBuffer);
         }
@@ -34,7 +34,7 @@ namespace SAIB.Cbor.Tests
         [Fact]
         public void ReadImmutableListOfInt32()
         {
-            ImmutableList<int> expectedValue = ImmutableList.CreateRange(new[] { 1, 2, 3 });
+            ImmutableList<int> expectedValue = ImmutableList.Create(1, 2, 3);
             const string hexBuffer = "83010203";
             Helper.TestRead(hexBuffer, expectedValue);
         }
@@ -42,7 +42,7 @@ namespace SAIB.Cbor.Tests
         [Fact]
         public void WriteImmutableHashSetOfInt32()
         {
-            ImmutableHashSet<int> value = ImmutableHashSet.CreateRange(new[] { 1, 2, 3 });
+            ImmutableHashSet<int> value = ImmutableHashSet.Create(1, 2, 3);
             const string expectedHexBuffer = "83010203";
             Helper.TestWrite(value, expectedHexBuffer);
         }
@@ -50,7 +50,7 @@ namespace SAIB.Cbor.Tests
         [Fact]
         public void ReadImmutableHashSetOfInt32()
         {
-            ImmutableHashSet<int> expectedValue = ImmutableHashSet.CreateRange(new[] { 1, 2, 3 });
+            ImmutableHashSet<int> expectedValue = ImmutableHashSet.Create(1, 2, 3);
             const string hexBuffer = "83010203";
             Helper.TestRead(hexBuffer, expectedValue);
         }
@@ -58,7 +58,7 @@ namespace SAIB.Cbor.Tests
         [Fact]
         public void WriteImmutableSortedSetOfInt32()
         {
-            ImmutableSortedSet<int> value = ImmutableSortedSet.CreateRange(new[] { 1, 2, 3 });
+            ImmutableSortedSet<int> value = ImmutableSortedSet.Create(1, 2, 3);
             const string expectedHexBuffer = "83010203";
             Helper.TestWrite(value, expectedHexBuffer);
         }
@@ -66,7 +66,7 @@ namespace SAIB.Cbor.Tests
         [Fact]
         public void ReadImmutableSortedSetOfInt32()
         {
-            ImmutableSortedSet<int> expectedValue = ImmutableSortedSet.CreateRange(new[] { 1, 2, 3 });
+            ImmutableSortedSet<int> expectedValue = ImmutableSortedSet.Create(1, 2, 3);
             const string hexBuffer = "83010203";
             Helper.TestRead(hexBuffer, expectedValue);
         }

@@ -9,14 +9,14 @@ namespace SAIB.Cbor.Util
     public class ByteBufferDictionary<T>
     {
         [DebuggerDisplay("value={value}")]
-        private class Node
+        private sealed class Node
         {
             public ulong key;
             public T value = default!;
             public NodeCollection? next;
         }
 
-        private class NodeCollection
+        private sealed class NodeCollection
         {
             private Node[]? _nodes;
 
