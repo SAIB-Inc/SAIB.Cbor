@@ -10,7 +10,7 @@ namespace SAIB.Cbor.Serialization.Converters.Providers
     {
         public abstract ICborConverter? GetConverter(Type type, CborOptions options);
 
-        protected ICborConverter CreateConverter(CborOptions options, Type converterType)
+        protected static ICborConverter CreateConverter(CborOptions options, Type converterType)
         {
             ConstructorInfo? constructorInfo = converterType.GetConstructor(new[] { typeof(CborOptions) });
             if (constructorInfo != null)
@@ -25,7 +25,7 @@ namespace SAIB.Cbor.Serialization.Converters.Providers
                 return converter;
             }
 
-            constructorInfo = converterType.GetConstructor(new Type[0]);
+            constructorInfo = converterType.GetConstructor(Type.EmptyTypes);
             if (constructorInfo != null)
             {
                 ICborConverter? converter = (ICborConverter?)Activator.CreateInstance(converterType);
@@ -42,7 +42,7 @@ namespace SAIB.Cbor.Serialization.Converters.Providers
                 $"No suitable constructor found for converter type: '{converterType.FullName}'.");
         }
 
-        protected ICborConverter CreateGenericConverter(CborOptions options, Type genericType, params Type[] typeArguments)
+        protected static ICborConverter CreateGenericConverter(CborOptions options, Type genericType, params Type[] typeArguments)
         {
             return CreateConverter(options, genericType.MakeGenericType(typeArguments));
         }

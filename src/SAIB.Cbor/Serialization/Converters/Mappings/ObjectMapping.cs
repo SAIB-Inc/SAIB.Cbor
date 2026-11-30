@@ -19,12 +19,12 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
     [RequiresDynamicCode(TrimMessages.MappingCode)]
     public class ObjectMapping<T> : IObjectMapping
     {
-        private bool _isInitialized = false;
+        private bool _isInitialized;
         private readonly SerializationRegistry _registry;
         private readonly CborOptions _options;
         private List<IMemberMapping> _memberMappings = new List<IMemberMapping>();
-        private ICreatorMapping? _creatorMapping = null;
-        private Action? _orderByAction = null;
+        private ICreatorMapping? _creatorMapping;
+        private Action? _orderByAction;
 
         public Type ObjectType { get; private set; }
 
@@ -80,7 +80,7 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
             Discriminator = discriminator;
 
             if (discriminator != null
-                && !ObjectType.IsAbstract 
+                && !ObjectType.IsAbstract
                 && !ObjectType.IsInterface && !ObjectType.IsStruct()
                 && _registry.DiscriminatorConventionRegistry.AnyConvention()
                 && (_memberMappings.Count == 0 || _memberMappings[0] is not DiscriminatorMapping<T>))
@@ -147,10 +147,7 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
 
         public CreatorMapping MapCreator(ConstructorInfo constructorInfo)
         {
-            if (constructorInfo == null)
-            {
-                throw new ArgumentNullException("constructorInfo");
-            }
+            ArgumentNullException.ThrowIfNull(constructorInfo);
 
             CreatorMapping creatorMapping = new CreatorMapping(this, constructorInfo);
             _creatorMapping = creatorMapping;
@@ -160,10 +157,7 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
 
         private CreatorMapping MapCreator(MethodInfo method)
         {
-            if (method == null)
-            {
-                throw new ArgumentNullException("method");
-            }
+            ArgumentNullException.ThrowIfNull(method);
 
             CreatorMapping creatorMapping = new CreatorMapping(this, method);
             _creatorMapping = creatorMapping;
@@ -172,10 +166,7 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
 
         public CreatorMapping MapCreator(Delegate creatorFunc)
         {
-            if (creatorFunc == null)
-            {
-                throw new ArgumentNullException("creatorFunc");
-            }
+            ArgumentNullException.ThrowIfNull(creatorFunc);
 
             CreatorMapping creatorMapping = new CreatorMapping(this, creatorFunc);
             _creatorMapping = creatorMapping;
@@ -184,10 +175,7 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
 
         public CreatorMapping MapCreator(Expression<Func<T, T>> creatorLambda)
         {
-            if (creatorLambda == null)
-            {
-                throw new ArgumentNullException("creatorLambda");
-            }
+            ArgumentNullException.ThrowIfNull(creatorLambda);
 
             if (creatorLambda.Body is NewExpression newExpression && newExpression.Constructor != null)
             {
@@ -309,7 +297,7 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
         {
             ObjectFormat = objectFormat;
         }
-        
+
         public IReadOnlyCollection<IMemberMapping> GetMemberMappingsForConverter(ICborConverter converter)
         {
             EnsureInitialize(converter);

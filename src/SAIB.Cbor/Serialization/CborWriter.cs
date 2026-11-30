@@ -18,7 +18,7 @@ namespace SAIB.Cbor.Serialization
     public interface ICborArrayWriter<TC>
     {
         int GetArraySize(ref TC context);
-        bool WriteArrayItem (ref CborWriter writer, ref TC context);
+        bool WriteArrayItem(ref CborWriter writer, ref TC context);
     }
 
     public ref struct CborWriter
@@ -124,7 +124,7 @@ namespace SAIB.Cbor.Serialization
                 return;
             }
 
-            Half half = (Half)value; 
+            Half half = (Half)value;
             if ((float)half == value)
             {
                 InternalWriteHalf(half);
@@ -285,7 +285,7 @@ namespace SAIB.Cbor.Serialization
         {
             int size = mapWriter.GetMapSize(ref context);
             WriteBeginMap(size);
-            while (mapWriter.WriteMapItem(ref this, ref context));
+            while (mapWriter.WriteMapItem(ref this, ref context)) ;
             WriteEndMap(size);
         }
 
@@ -307,7 +307,7 @@ namespace SAIB.Cbor.Serialization
         {
             int size = arrayWriter.GetArraySize(ref context);
             WriteBeginArray(size);
-            while(arrayWriter.WriteArrayItem(ref this, ref context));
+            while (arrayWriter.WriteArrayItem(ref this, ref context)) ;
             WriteEndArray(size);
         }
 

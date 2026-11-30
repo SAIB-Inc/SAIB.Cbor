@@ -6,6 +6,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Dynamic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using CborPair = System.Collections.Generic.KeyValuePair<SAIB.Cbor.ObjectModel.CborValue, SAIB.Cbor.ObjectModel.CborValue>;
@@ -13,9 +14,9 @@ using CborPair = System.Collections.Generic.KeyValuePair<SAIB.Cbor.ObjectModel.C
 namespace SAIB.Cbor.ObjectModel
 {
     [RequiresDynamicCode(TrimMessages.DynamicObject)]
-    public class CborObject : 
-        CborValue, 
-        IComparable<CborObject>, 
+    public class CborObject :
+        CborValue,
+        IComparable<CborObject>,
         IEquatable<CborObject>,
         IDictionary<CborValue, CborValue>
     {
@@ -58,15 +59,15 @@ namespace SAIB.Cbor.ObjectModel
             {
                 if (separator)
                 {
-                    sb.Append(",");
+                    sb.Append(',');
                 }
 
                 separator = true;
 
-                sb.AppendFormat("{0}:{1}", pair.Key, pair.Value);
+                sb.AppendFormat(CultureInfo.InvariantCulture, "{0}:{1}", pair.Key, pair.Value);
             }
 
-            sb.Append("}");
+            sb.Append('}');
 
             return sb.ToString();
         }
@@ -132,7 +133,7 @@ namespace SAIB.Cbor.ObjectModel
             int hash = 17;
             hash = 37 * hash + Type.GetHashCode();
 
-            foreach(CborPair pair in _pairs)
+            foreach (CborPair pair in _pairs)
             {
                 hash = 37 * hash + pair.Key.GetHashCode();
                 hash = 37 * hash + pair.Value.GetHashCode();

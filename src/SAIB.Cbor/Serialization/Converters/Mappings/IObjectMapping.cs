@@ -10,7 +10,7 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
         Type ObjectType { get; }
         INamingConvention? NamingConvention { get; }
         IReadOnlyCollection<IMemberMapping> MemberMappings { get; }
-        ICreatorMapping? CreatorMapping { get;  }
+        ICreatorMapping? CreatorMapping { get; }
         Delegate? OnSerializingMethod { get; }
         Delegate? OnSerializedMethod { get; }
         Delegate? OnDeserializingMethod { get; }

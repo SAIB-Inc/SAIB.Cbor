@@ -1,13 +1,14 @@
 ﻿using SAIB.Cbor.Attributes;
 using Xunit;
 using System;
+using System.Globalization;
 using SAIB.Cbor.Serialization.Conventions;
 
 namespace SAIB.Cbor.Tests
 {
     public class CreatorMappingTests
     {
-        private class ObjectWithConstructor
+        private sealed class ObjectWithConstructor
         {
             private int id;
             private string name;
@@ -44,7 +45,33 @@ namespace SAIB.Cbor.Tests
             Assert.Equal(expectedAge, obj.Age);
         }
 
-        private class ObjectWithConstructor2
+        private sealed class ObjectWithReadOnlyId
+        {
+            public int Id { get; }
+
+            [CborConstructor]
+            public ObjectWithReadOnlyId(int id)
+            {
+                Id = id;
+            }
+        }
+
+        [Fact]
+        public void ConstructorBindsIgnoringCurrentCulture()
+        {
+            CultureInfo original = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = new CultureInfo("tr-TR");
+                Assert.Equal(12, Helper.Read<ObjectWithReadOnlyId>("A16249640C").Id);
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = original;
+            }
+        }
+
+        private sealed class ObjectWithConstructor2
         {
             public int Id { get; set; }
             public string Name { get; set; }
@@ -72,9 +99,9 @@ namespace SAIB.Cbor.Tests
             Assert.Equal(expectedAge, obj.Age);
         }
 
-        private class Factory
+        private sealed class Factory
         {
-            public ObjectWithConstructor NewObjectWithConstructor(int id, string name)
+            public static ObjectWithConstructor NewObjectWithConstructor(int id, string name)
             {
                 return new ObjectWithConstructor(id, name);
             }
@@ -86,8 +113,7 @@ namespace SAIB.Cbor.Tests
         [InlineData("A36249640C644E616D6563666F6F634167650D", 12, "foo", 13)]
         public void FactoryByApi(string hexBuffer, int expectedId, string expectedName, int expectedAge)
         {
-            Factory factory = new Factory();
-            Func<int, string, ObjectWithConstructor> creatorFunc = (int id, string name) => factory.NewObjectWithConstructor(id, name);
+            Func<int, string, ObjectWithConstructor> creatorFunc = (int id, string name) => Factory.NewObjectWithConstructor(id, name);
 
             CborOptions options = new CborOptions();
             options.Registry.ObjectMappingRegistry.Register<ObjectWithConstructor>(objectMapping =>
@@ -135,12 +161,12 @@ namespace SAIB.Cbor.Tests
             int Id { get; set; }
         }
 
-        private class Foo : IFoo
+        private sealed class Foo : IFoo
         {
             public int Id { get; set; }
         }
 
-        private class ObjectWithInterface
+        private sealed class ObjectWithInterface
         {
             public IFoo Foo { get; set; }
         }
@@ -224,7 +250,7 @@ namespace SAIB.Cbor.Tests
         public void InheritedClassWithConstructor()
         {
             CborOptions options = new CborOptions();
-            options.Registry.DiscriminatorConventionRegistry.RegisterType(typeof(Person));
+            options.Registry.DiscriminatorConventionRegistry.RegisterType<Person>();
 
             const string hexBuffer = "A3625F7466506572736F6E6249640C644E616D6563466F6F";
             AbstractPerson obj = Helper.Read<AbstractPerson>(hexBuffer, options);

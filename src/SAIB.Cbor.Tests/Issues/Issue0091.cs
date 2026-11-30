@@ -21,7 +21,7 @@ namespace SAIB.Cbor.Tests.Issues
         public void TestReadWrite()
         {
             CborOptions options = new CborOptions();
-            options.Registry.DiscriminatorConventionRegistry.RegisterType(typeof(Dog));
+            options.Registry.DiscriminatorConventionRegistry.RegisterType<Dog>();
 
             Dog dog = new("black", DateTime.Parse("2022-10-24T14:05:08Z", null, DateTimeStyles.RoundtripKind));
             var cbor = Helper.Write<Animal>(dog, options);

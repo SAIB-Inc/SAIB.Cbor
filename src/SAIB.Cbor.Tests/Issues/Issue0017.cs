@@ -6,9 +6,9 @@ namespace SAIB.Cbor.Tests.Issues
 
     public class Issue0017
     {
-        private class Tree
+        private sealed class Tree
         {
-            public int age = 0;
+            public int age;
 
             [CborProperty("r")]
             private readonly byte[] _r;
@@ -19,6 +19,7 @@ namespace SAIB.Cbor.Tests.Issues
             [CborConstructor]
             public Tree(byte[] r, byte[] s)
             {
+                age = 0;
                 _r = r;
                 _s = s;
             }

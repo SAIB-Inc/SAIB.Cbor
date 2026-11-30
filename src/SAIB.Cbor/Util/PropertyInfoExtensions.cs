@@ -18,7 +18,7 @@ namespace SAIB.Cbor.Util
                 throw new CborException("Unexpected");
             }
 
-            return (Func<T, TP>)propertyInfo.GetMethod.CreateDelegate(typeof(Func<T, TP>));
+            return propertyInfo.GetMethod.CreateDelegate<Func<T, TP>>();
         }
 
         public static Action<T, TP> GenerateSetter<T, TP>(this PropertyInfo propertyInfo)
@@ -28,7 +28,7 @@ namespace SAIB.Cbor.Util
                 throw new CborException("Unexpected");
             }
 
-            return (Action<T, TP>)propertyInfo.SetMethod.CreateDelegate(typeof(Action<T, TP>));
+            return propertyInfo.SetMethod.CreateDelegate<Action<T, TP>>();
         }
 
         public static StructMemberGetterDelegate<T, TP> GenerateStructGetter<T, TP>(this PropertyInfo propertyInfo)

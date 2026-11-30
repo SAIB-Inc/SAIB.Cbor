@@ -7,7 +7,7 @@ namespace SAIB.Cbor.Util
 {
     public static class ReadOnlySequenceExtensions
     {
-        [Obsolete]
+        [Obsolete("Copies a multi-segment sequence into a new array; read the sequence's segments instead.")]
         public static ReadOnlySpan<T> GetSpan<T>(this ReadOnlySequence<T> sequence)
         {
             if (sequence.IsSingleSegment)

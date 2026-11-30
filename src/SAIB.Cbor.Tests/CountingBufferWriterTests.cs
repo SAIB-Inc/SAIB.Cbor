@@ -94,6 +94,9 @@ namespace SAIB.Cbor.Tests
             int capacity = counter.GetMemory(8).Length;
             Assert.Throws<InvalidOperationException>(() => counter.Advance(capacity + 1));
             Assert.Equal(0L, counter.WrittenCount);
+            using var bytes = new ByteBufferWriter();
+            Assert.Equal("count", Assert.Throws<ArgumentException>(() => bytes.Advance(-1)).ParamName);
+            Assert.Equal("sizeHint", Assert.Throws<ArgumentException>(() => bytes.GetSpan(-1)).ParamName);
         }
 
         [Theory]

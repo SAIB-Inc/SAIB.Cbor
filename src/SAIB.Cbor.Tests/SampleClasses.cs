@@ -10,9 +10,9 @@ namespace SAIB.Cbor.Tests
     {
         static SampleClasses()
         {
-            CborOptions.Default.Registry.DiscriminatorConventionRegistry.RegisterType(typeof(NameObject));
-            CborOptions.Default.Registry.DiscriminatorConventionRegistry.RegisterType(typeof(DescriptionObject));
-            CborOptions.Default.Registry.DiscriminatorConventionRegistry.RegisterType(typeof(EmptyObjectWithDiscriminator));
+            CborOptions.Default.Registry.DiscriminatorConventionRegistry.RegisterType<NameObject>();
+            CborOptions.Default.Registry.DiscriminatorConventionRegistry.RegisterType<DescriptionObject>();
+            CborOptions.Default.Registry.DiscriminatorConventionRegistry.RegisterType<EmptyObjectWithDiscriminator>();
         }
 
         /// <summary>
@@ -195,7 +195,7 @@ namespace SAIB.Cbor.Tests
         [CborConverter(typeof(GuidConverter))]
         public Guid Guid { get; set; }
     }
-    
+
 #nullable enable annotations
     public class RecursiveStructure
     {

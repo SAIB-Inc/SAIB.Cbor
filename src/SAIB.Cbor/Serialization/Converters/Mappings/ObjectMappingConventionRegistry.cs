@@ -36,16 +36,13 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
         /// </returns>
         public IObjectMappingConvention Lookup(Type type)
         {
-            if (type == null)
-            {
-                throw new ArgumentNullException("type");
-            }
+            ArgumentNullException.ThrowIfNull(type);
 
             if (type.IsGenericType && type.ContainsGenericParameters)
             {
                 throw new ArgumentException(
                     $"Generic type {type.FullName} has unassigned type parameters.",
-                    "type");
+                    nameof(type));
             }
 
             return _conventions.GetOrAdd(type, CreateConvention);
@@ -68,10 +65,7 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
         /// <param name="provider">The object mapping convention provider.</param>
         public void RegisterProvider(IObjectMappingConventionProvider provider)
         {
-            if (provider == null)
-            {
-                throw new ArgumentNullException("provider");
-            }
+            ArgumentNullException.ThrowIfNull(provider);
 
             _providers.Push(provider);
         }

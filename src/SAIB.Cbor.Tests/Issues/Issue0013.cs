@@ -21,7 +21,7 @@ namespace SAIB.Cbor.Tests.Issues
                 this._name = name;
             }
         }
-        
+
         [Fact]
         public void ReadReadOnlyField()
         {

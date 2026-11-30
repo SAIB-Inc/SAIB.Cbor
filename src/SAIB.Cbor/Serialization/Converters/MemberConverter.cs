@@ -145,9 +145,9 @@ namespace SAIB.Cbor.Serialization.Converters
             return true;
         }
 
-        private Func<T, TM>? GenerateGetter(MemberInfo memberInfo)
+        private static Func<T, TM>? GenerateGetter(MemberInfo memberInfo)
         {
-            switch(memberInfo)
+            switch (memberInfo)
             {
                 case PropertyInfo propertyInfo:
                     if (propertyInfo.GetMethod != null && propertyInfo.GetMethod.IsStatic)
@@ -175,7 +175,7 @@ namespace SAIB.Cbor.Serialization.Converters
             }
         }
 
-        private Action<T, TM>? GenerateSetter(MemberInfo memberInfo)
+        private static Action<T, TM>? GenerateSetter(MemberInfo memberInfo)
         {
             switch (memberInfo)
             {
@@ -315,7 +315,7 @@ namespace SAIB.Cbor.Serialization.Converters
             return true;
         }
 
-        private StructMemberGetterDelegate<T, TM>? GenerateGetter(MemberInfo memberInfo)
+        private static StructMemberGetterDelegate<T, TM>? GenerateGetter(MemberInfo memberInfo)
         {
             switch (memberInfo)
             {
@@ -345,7 +345,7 @@ namespace SAIB.Cbor.Serialization.Converters
             }
         }
 
-        private StructMemberSetterDelegate<T, TM>? GenerateSetter(MemberInfo memberInfo)
+        private static StructMemberSetterDelegate<T, TM>? GenerateSetter(MemberInfo memberInfo)
         {
             switch (memberInfo)
             {

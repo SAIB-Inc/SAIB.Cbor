@@ -15,7 +15,7 @@ namespace SAIB.Cbor.Tests
             ByteBufferDictionary<string> binaryTree = new ByteBufferDictionary<string>();
             string[] valuesArray = values.Split(',');
 
-            foreach(string value in valuesArray)
+            foreach (string value in valuesArray)
             {
                 binaryTree.Add(value.AsBinarySpan(), value);
             }
@@ -26,6 +26,19 @@ namespace SAIB.Cbor.Tests
                 Assert.True(success);
                 Assert.Equal(value, actualValue);
             }
+        }
+
+        [Fact]
+        public void RawStringEqualityOperatorsMatchEquals()
+        {
+            RawString abc = new RawString("abc");
+            RawString same = new RawString("abc");
+            RawString other = new RawString("abd");
+
+            Assert.True(abc == same);
+            Assert.False(abc != same);
+            Assert.False(abc == other);
+            Assert.True(abc != other);
         }
     }
 }

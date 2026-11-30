@@ -3,7 +3,7 @@
 namespace SAIB.Cbor.Serialization.Converters
 {
     public class ArrayConverter<TI> :
-        CborConverterBase<TI[]?>, 
+        CborConverterBase<TI[]?>,
         ICborArrayReader<ArrayConverter<TI>.ReaderContext>,
         ICborArrayWriter<ArrayConverter<TI>.WriterContext>
     {

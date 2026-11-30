@@ -5,38 +5,38 @@ namespace SAIB.Cbor.Tests
 {
     public class ObjectIndefiniteLengthTests
     {
-        private class Object
+        private sealed class Object
         {
             public int Id { get; set; }
             public string Name { get; set; }
         }
 
         [CborLengthMode(LengthMode = LengthMode.IndefiniteLength)]
-        private class ObjectWithIndefiniteAttribute
+        private sealed class ObjectWithIndefiniteAttribute
         {
             public int Id { get; set; }
             public string Name { get; set; }
         }
 
         [CborLengthMode(LengthMode = LengthMode.DefiniteLength)]
-        private class ObjectWithDefiniteAttribute
+        private sealed class ObjectWithDefiniteAttribute
         {
             public int Id { get; set; }
             public string Name { get; set; }
         }
 
-        private class ObjectWithProperty
+        private sealed class ObjectWithProperty
         {
             public Object Object { get; set; }
         }
 
-        private class ObjectWithPropertyWithDefiniteAttribute
+        private sealed class ObjectWithPropertyWithDefiniteAttribute
         {
             [CborLengthMode(LengthMode = LengthMode.DefiniteLength)]
             public Object Object { get; set; }
         }
 
-        private class ObjectWithPropertyWithIndefiniteAttribute
+        private sealed class ObjectWithPropertyWithIndefiniteAttribute
         {
             [CborLengthMode(LengthMode = LengthMode.IndefiniteLength)]
             public Object Object { get; set; }

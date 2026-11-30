@@ -67,10 +67,7 @@ namespace SAIB.Cbor.ObjectModel
 
         public bool Equals(CborByteString? other)
         {
-            if (other == null)
-            {
-                throw new ArgumentNullException(nameof(other));
-            }
+            ArgumentNullException.ThrowIfNull(other);
             return _value.Span.SequenceEqual(other._value.Span);
         }
 
@@ -81,7 +78,7 @@ namespace SAIB.Cbor.ObjectModel
 
         public override string ToString()
         {
-            return $"h'{BitConverter.ToString(_value.Span.ToArray()).Replace("-", "")}'";
+            return $"h'{Convert.ToHexString(_value.Span)}'";
         }
     }
 }

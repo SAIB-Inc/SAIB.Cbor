@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Globalization;
+using System.Linq;
 using SAIB.Cbor.Serialization.Conventions;
 using Xunit;
 
@@ -6,7 +7,7 @@ namespace SAIB.Cbor.Tests;
 
 public class NamingConventionTests
 {
-    private class TestObject
+    private sealed class TestObject
     {
         public string FooBar { get; set; }
         public string fooBar { get; set; }
@@ -14,8 +15,10 @@ public class NamingConventionTests
         public string FooBARFoo { get; set; }
         public string Foo { get; set; }
         public string foo { get; set; }
+        public string Id { get; set; }
+        public string id { get; set; }
     }
-    
+
     [Theory]
     [InlineData("FooBar", "fooBar")]
     [InlineData("fooBar", "fooBar")]
@@ -110,5 +113,21 @@ public class NamingConventionTests
         var memberInfo = typeof(TestObject).GetMember(srcName).Single();
         string actualName = new UpperCaseNamingConvention().GetPropertyName(memberInfo);
         Assert.Equal(expectedName, actualName);
+    }
+
+    [Fact]
+    public void LowerAndUpperCaseIgnoreCurrentCulture()
+    {
+        CultureInfo original = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo("tr-TR");
+            Assert.Equal("id", new LowerCaseNamingConvention().GetPropertyName(typeof(TestObject).GetMember("Id").Single()));
+            Assert.Equal("ID", new UpperCaseNamingConvention().GetPropertyName(typeof(TestObject).GetMember("id").Single()));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = original;
+        }
     }
 }

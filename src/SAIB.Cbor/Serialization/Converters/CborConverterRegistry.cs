@@ -10,7 +10,7 @@ namespace SAIB.Cbor.Serialization.Converters
     {
         private readonly CborOptions _options;
         private readonly ConcurrentDictionary<Type, ICborConverter> _converters = new ConcurrentDictionary<Type, ICborConverter>();
-        private readonly ConcurrentStack<ICborConverterProvider> _providers = new ConcurrentStack<ICborConverterProvider>();        
+        private readonly ConcurrentStack<ICborConverterProvider> _providers = new ConcurrentStack<ICborConverterProvider>();
 
         [RequiresUnreferencedCode(TrimMessages.Mapping)]
         [RequiresDynamicCode(TrimMessages.MappingCode)]
@@ -47,16 +47,13 @@ namespace SAIB.Cbor.Serialization.Converters
         /// </returns>
         public ICborConverter Lookup(Type type)
         {
-            if (type == null)
-            {
-                throw new ArgumentNullException("type");
-            }
+            ArgumentNullException.ThrowIfNull(type);
 
             if (type.IsGenericType && type.ContainsGenericParameters)
             {
                 throw new ArgumentException(
                     $"Generic type {type.FullName} has unassigned type parameters.",
-                    "type");
+                    nameof(type));
             }
 
             return _converters.GetOrAdd(type, CreateConverter);
@@ -79,10 +76,7 @@ namespace SAIB.Cbor.Serialization.Converters
         /// <param name="converterProvider">The converter provider.</param>
         public void RegisterConverterProvider(ICborConverterProvider converterProvider)
         {
-            if (converterProvider == null)
-            {
-                throw new ArgumentNullException("converterProvider");
-            }
+            ArgumentNullException.ThrowIfNull(converterProvider);
 
             _providers.Push(converterProvider);
         }

@@ -2,7 +2,7 @@
 {
     public enum CborValueType
     {
-        Undefined =  0,
+        Undefined = 0,
         Object,
         Array,
         Positive,

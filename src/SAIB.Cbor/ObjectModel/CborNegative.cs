@@ -23,10 +23,7 @@ namespace SAIB.Cbor.ObjectModel
 
         private CborNegative(long value)
         {
-            if (value >= 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(value));
-            }
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(value, 0);
 
             _value = value;
         }

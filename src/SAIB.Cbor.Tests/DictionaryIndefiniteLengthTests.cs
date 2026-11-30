@@ -6,18 +6,18 @@ namespace SAIB.Cbor.Tests
 {
     public class DictionaryIndefiniteLengthTests
     {
-        private class ObjectWithProperty
+        private sealed class ObjectWithProperty
         {
             public Dictionary<int, string> Dictionary { get; set; }
         }
 
-        private class ObjectWithPropertyWithDefiniteAttribute
+        private sealed class ObjectWithPropertyWithDefiniteAttribute
         {
             [CborLengthMode(LengthMode = LengthMode.DefiniteLength)]
             public Dictionary<int, string> Dictionary { get; set; }
         }
 
-        private class ObjectWithPropertyWithIndefiniteAttribute
+        private sealed class ObjectWithPropertyWithIndefiniteAttribute
         {
             [CborLengthMode(LengthMode = LengthMode.IndefiniteLength)]
             public Dictionary<int, string> Dictionary { get; set; }

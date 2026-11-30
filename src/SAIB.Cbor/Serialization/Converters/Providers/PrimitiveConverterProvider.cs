@@ -14,7 +14,7 @@ namespace SAIB.Cbor.Serialization.Converters.Providers
             {
                 return CreateGenericConverter(options, typeof(EnumConverter<>), type);
             }
-            
+
             switch (Type.GetTypeCode(type))
             {
                 case TypeCode.Boolean:

@@ -3,7 +3,7 @@
 namespace SAIB.Cbor.Serialization.Converters
 {
     public abstract class AbstractDictionaryConverter<TC, TK, TV> :
-        CborConverterBase<TC>, 
+        CborConverterBase<TC>,
         ICborMapReader<AbstractDictionaryConverter<TC, TK, TV>.ReaderContext>,
         ICborMapWriter<AbstractDictionaryConverter<TC, TK, TV>.WriterContext>
         where TC : notnull, IDictionary<TK, TV>

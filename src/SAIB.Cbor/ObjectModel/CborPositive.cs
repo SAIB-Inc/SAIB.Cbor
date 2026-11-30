@@ -11,7 +11,7 @@ namespace SAIB.Cbor.ObjectModel
         private const int MinPreCreatedValue = 0;
         private const int MaxPreCreatedValue = 100;
 
-        private static readonly CborPositive[] _preCreatedValues 
+        private static readonly CborPositive[] _preCreatedValues
             = Enumerable
                 .Range(MinPreCreatedValue, MaxPreCreatedValue - MinPreCreatedValue + 1)
                 .Select(i => new CborPositive((ulong)i))

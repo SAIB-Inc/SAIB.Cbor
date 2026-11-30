@@ -186,7 +186,7 @@ namespace SAIB.Cbor.Serialization.Converters
             return true;
         }
 
-        private bool TryReadInt32(ref ReadOnlySpan<byte> buffer, int digits, out int value)
+        private static bool TryReadInt32(ref ReadOnlySpan<byte> buffer, int digits, out int value)
         {
             if (buffer.Length < digits)
             {
@@ -204,7 +204,7 @@ namespace SAIB.Cbor.Serialization.Converters
             return true;
         }
 
-        private bool TryReadByte(ref ReadOnlySpan<byte> buffer, byte expectedValue)
+        private static bool TryReadByte(ref ReadOnlySpan<byte> buffer, byte expectedValue)
         {
             if (buffer.IsEmpty)
             {

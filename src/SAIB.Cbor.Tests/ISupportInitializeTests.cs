@@ -90,7 +90,7 @@ namespace SAIB.Cbor.Tests
         public void TestReadWithConstructor()
         {
             const string hexBuffer = "A26249640C644E616D6563666F6F"; // {"Id": 12, "Name": "foo"}
-            ObjectWithISupportInitializeAndConstructor obj 
+            ObjectWithISupportInitializeAndConstructor obj
                 = Helper.Read<ObjectWithISupportInitializeAndConstructor>(hexBuffer);
 
             Assert.NotNull(obj);

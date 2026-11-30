@@ -9,7 +9,7 @@ namespace SAIB.Cbor.Tests
     public class ObjectFormatTests
     {
         [CborObjectFormat(CborObjectFormat.IntKeyMap)]
-        class Person
+        sealed class Person
         {
             [CborProperty(1)]
             public int Id { get; set; }
@@ -18,7 +18,7 @@ namespace SAIB.Cbor.Tests
         }
 
         [CborObjectFormat(CborObjectFormat.Array)]
-        class Person2
+        sealed class Person2
         {
             [CborProperty(0)]
             public int Id { get; set; }
@@ -74,7 +74,7 @@ namespace SAIB.Cbor.Tests
             Helper.TestWrite(person, hexBuffer);
         }
 
-        class Person3
+        sealed class Person3
         {
             public int Id { get; set; }
             public string Name { get; set; }
@@ -83,7 +83,7 @@ namespace SAIB.Cbor.Tests
         [Theory]
         [InlineData(CborObjectFormat.IntKeyMap, "A2010C0263466F6F")] // {1: 12, 2: "Foo"}
         [InlineData(CborObjectFormat.Array, "820C63466F6F")] // [12, "Foo"]
-        public void ReadByApi(CborObjectFormat objectFormat, string hexBuffer) 
+        public void ReadByApi(CborObjectFormat objectFormat, string hexBuffer)
         {
             CborOptions options = new CborOptions
             {
@@ -140,7 +140,7 @@ namespace SAIB.Cbor.Tests
             Helper.TestWrite(person, hexBuffer, null, options);
         }
 
-        private class ObjectWithConstructor
+        private sealed class ObjectWithConstructor
         {
             private int id;
             private string name;
@@ -193,7 +193,7 @@ namespace SAIB.Cbor.Tests
             Assert.Equal(expectedAge, obj.Age);
         }
 
-        private class ObjectWithConstructor2
+        private sealed class ObjectWithConstructor2
         {
             public int Id { get; set; }
             public string Name { get; set; }

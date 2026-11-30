@@ -49,7 +49,7 @@ namespace SAIB.Cbor.Serialization.Converters.Providers
 
                     case 8:
                         return CreateGenericConverter(options, typeof(Tuple8Converter<,,,,,,,>), fields.Select(field => field.FieldType).ToArray());
-                    
+
                     default:
                         throw new CborException($"Tuples of length {fields.Length} are not supported");
                 }

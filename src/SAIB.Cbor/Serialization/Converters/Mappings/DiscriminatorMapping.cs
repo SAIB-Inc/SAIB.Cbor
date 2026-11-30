@@ -12,11 +12,10 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
 
     public class DiscriminatorMapping<T> : IDiscriminatorMapping
     {
-        private bool _isInitialized = false;
         private readonly CborOptions _options;
         private readonly DiscriminatorConventionRegistry _discriminatorConventionRegistry;
         private readonly IObjectMapping _objectMapping;
-        private string? _memberName = null;
+        private string? _memberName;
 
         public MemberInfo? MemberInfo => null;
         public Type MemberType => throw new NotSupportedException();
@@ -47,18 +46,12 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
 
         public void EnsureInitialize()
         {
-            if (!_isInitialized)
+            lock (this)
             {
-                lock (this)
+                IDiscriminatorConvention? discriminatorConvention = _discriminatorConventionRegistry.GetConvention(_objectMapping.ObjectType);
+                if (discriminatorConvention != null)
                 {
-                    if (!_isInitialized)
-                    {
-                        IDiscriminatorConvention? discriminatorConvention = _discriminatorConventionRegistry.GetConvention(_objectMapping.ObjectType);
-                        if (discriminatorConvention != null)
-                        {
-                            _memberName = Encoding.UTF8.GetString(discriminatorConvention.MemberName);
-                        }
-                    }
+                    _memberName = Encoding.UTF8.GetString(discriminatorConvention.MemberName);
                 }
             }
         }

@@ -6,7 +6,7 @@ namespace SAIB.Cbor.Tests.Issues
 
     public class Issue0018
     {
-        private class Tree
+        private sealed class Tree
         {
             [CborProperty("NOTr")]
             private readonly int[] _r;
@@ -24,7 +24,7 @@ namespace SAIB.Cbor.Tests.Issues
         {
             const string hexBuffer = "A1644E4F5472820102"; // {"NOTr": [1, 2]}
 
-            Tree tree = Helper.Read<Tree>(hexBuffer); 
+            Tree tree = Helper.Read<Tree>(hexBuffer);
 
             Assert.NotNull(tree);
             Assert.NotNull(tree.R);

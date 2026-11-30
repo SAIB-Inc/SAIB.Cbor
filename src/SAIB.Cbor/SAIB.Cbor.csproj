@@ -9,7 +9,7 @@
     <EnableAotAnalyzer>true</EnableAotAnalyzer>
     <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
     <PackageId>SAIB.Cbor</PackageId>
-    <PackageReleaseNotes>cf. https://github.com/SAIB-Inc/SAIB.Cbor/releases/tag/$(Version)</PackageReleaseNotes>
+    <PackageReleaseNotes>cf. https://github.com/SAIB-Inc/SAIB.Cbor/releases/tag/$(VersionPrefix)</PackageReleaseNotes>
     <Authors>Clark Alesna;Michaël Catanzariti</Authors>
     <Company>SAIB Inc</Company>
     <Description>High-performance CBOR serialization framework for .Net (fork of Dahomey.Cbor by Dahomey Technologies)</Description>
@@ -20,10 +20,21 @@
     <RepositoryType>Git</RepositoryType>
     <Copyright>Copyright © Dahomey Technologies 2020, SAIB Inc 2025</Copyright>
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageValidationBaselineVersion>2.0.0</PackageValidationBaselineVersion>
   </PropertyGroup>
 
   <PropertyGroup>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
 
 </Project>

@@ -19,7 +19,7 @@ namespace SAIB.Cbor.Tests
         public void ReadPolymorphicObject()
         {
             CborOptions options = new CborOptions();
-            options.Registry.DiscriminatorConventionRegistry.RegisterType(typeof(NameObject));
+            options.Registry.DiscriminatorConventionRegistry.RegisterType<NameObject>();
 
             const string hexBuffer = "A36B49426173654F626A656374A3625F746A4E616D654F626A656374644E616D6563626172624964026A426173654F626A656374A3625F746A4E616D654F626A656374644E616D6563666F6F624964016A4E616D654F626A656374F6";
             BaseObjectHolder obj = Helper.Read<BaseObjectHolder>(hexBuffer, options);
@@ -36,7 +36,7 @@ namespace SAIB.Cbor.Tests
         public void ReadInterfacePolymorphicObject()
         {
             CborOptions options = new CborOptions();
-            options.Registry.DiscriminatorConventionRegistry.RegisterType(typeof(NameObject));
+            options.Registry.DiscriminatorConventionRegistry.RegisterType<NameObject>();
 
             const string hexBuffer = "A3625F746A4E616D654F626A656374644E616D6563666F6F62496401";
             IBaseInterface obj = Helper.Read<IBaseInterface>(hexBuffer, options);
@@ -85,7 +85,7 @@ namespace SAIB.Cbor.Tests
         public void WritePolymorphicObject(CborDiscriminatorPolicy discriminatorPolicy, string hexBuffer)
         {
             CborOptions options = new CborOptions();
-            options.Registry.DiscriminatorConventionRegistry.RegisterType(typeof(NameObject));
+            options.Registry.DiscriminatorConventionRegistry.RegisterType<NameObject>();
             options.Registry.ObjectMappingRegistry.Register<NameObject>(om =>
             {
                 om.AutoMap();
@@ -119,7 +119,7 @@ namespace SAIB.Cbor.Tests
             Helper.TestWrite(obj, hexBuffer, null, options);
         }
 
-        private class CustomDiscriminatorConvention : IDiscriminatorConvention
+        private sealed class CustomDiscriminatorConvention : IDiscriminatorConvention
         {
             private readonly ReadOnlyMemory<byte> _memberName = Encoding.ASCII.GetBytes("type");
             private readonly Dictionary<int, Type> _typesByDiscriminator = new Dictionary<int, Type>();
@@ -130,7 +130,7 @@ namespace SAIB.Cbor.Tests
             public bool TryRegisterType(Type type)
             {
                 int discriminator = 17;
-                foreach(char c in type.Name)
+                foreach (char c in type.Name)
                 {
                     discriminator = discriminator * 23 + (int)c;
                 }
@@ -167,7 +167,7 @@ namespace SAIB.Cbor.Tests
         {
             CborOptions options = new CborOptions();
             options.Registry.DiscriminatorConventionRegistry.RegisterConvention(new CustomDiscriminatorConvention());
-            options.Registry.DiscriminatorConventionRegistry.RegisterType(typeof(NameObject));
+            options.Registry.DiscriminatorConventionRegistry.RegisterType<NameObject>();
 
             const string hexBuffer = "A16A426173654F626A656374A364747970651A22134C83644E616D6563666F6F62496401";
             BaseObjectHolder obj = Helper.Read<BaseObjectHolder>(hexBuffer, options);
@@ -183,7 +183,7 @@ namespace SAIB.Cbor.Tests
         {
             CborOptions options = new CborOptions();
             options.Registry.DiscriminatorConventionRegistry.RegisterConvention(new CustomDiscriminatorConvention());
-            options.Registry.DiscriminatorConventionRegistry.RegisterType(typeof(NameObject));
+            options.Registry.DiscriminatorConventionRegistry.RegisterType<NameObject>();
 
             const string hexBuffer = "A36B49426173654F626A656374F66A426173654F626A656374A364747970651A22134C83644E616D6563666F6F624964016A4E616D654F626A656374F6";
 

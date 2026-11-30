@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <AnalysisLevel>11.0-minimum</AnalysisLevel>
+    <AnalysisLevelGlobalization>11.0-recommended</AnalysisLevelGlobalization>
+    <AnalysisLevelPerformance>11.0-recommended</AnalysisLevelPerformance>
+    <AnalysisLevelReliability>11.0-recommended</AnalysisLevelReliability>
+    <AnalysisLevelSecurity>11.0-recommended</AnalysisLevelSecurity>
+    <AnalysisLevelUsage>11.0-recommended</AnalysisLevelUsage>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>

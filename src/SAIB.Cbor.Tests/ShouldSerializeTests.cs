@@ -4,7 +4,7 @@ namespace SAIB.Cbor.Tests
 {
     public class ShouldSerializeTests
     {
-        private class ObjectWithShouldSerialize
+        private sealed class ObjectWithShouldSerialize
         {
             public int Id { get; set; }
 
@@ -27,7 +27,7 @@ namespace SAIB.Cbor.Tests
             Helper.TestWrite(obj, hexBuffer);
         }
 
-        private class ObjectWithShouldSerialize2
+        private sealed class ObjectWithShouldSerialize2
         {
             public int Id { get; set; }
         }

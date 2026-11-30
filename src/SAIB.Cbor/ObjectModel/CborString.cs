@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 
 namespace SAIB.Cbor.ObjectModel
 {
@@ -44,7 +45,7 @@ namespace SAIB.Cbor.ObjectModel
 
         public override string ToString()
         {
-            return string.Format("\"{0}\"", _value);
+            return string.Format(CultureInfo.InvariantCulture, "\"{0}\"", _value);
         }
 
         public override int CompareTo(CborValue? other)
@@ -69,7 +70,7 @@ namespace SAIB.Cbor.ObjectModel
                 return 1;
             }
 
-            return _value.CompareTo(other._value);
+            return CultureInfo.CurrentCulture.CompareInfo.Compare(_value, other._value, CompareOptions.None);
         }
 
         public bool Equals(CborString? other)

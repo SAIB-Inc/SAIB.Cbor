@@ -15,12 +15,12 @@ namespace SAIB.Cbor.Tests.Issues
             public List<string> Items { get; set; }
         }
 
-		public class ObjectWithNullDictionary
-		{
-			public Dictionary<string, string> Items { get; set; }
-		}
+        public class ObjectWithNullDictionary
+        {
+            public Dictionary<string, string> Items { get; set; }
+        }
 
-		[Fact]
+        [Fact]
         public void TestNullReferenceList()
         {
 
@@ -28,7 +28,8 @@ namespace SAIB.Cbor.Tests.Issues
 
             string hexResult = null;
 
-            var ex = Record.Exception(() => {
+            var ex = Record.Exception(() =>
+            {
                 hexResult = Helper.Write(obj);
             });
 
@@ -38,7 +39,7 @@ namespace SAIB.Cbor.Tests.Issues
 
         }
 
-		[Fact]
+        [Fact]
         public void TestNullReferenceArray()
         {
 
@@ -46,7 +47,8 @@ namespace SAIB.Cbor.Tests.Issues
 
             string hexResult = null;
 
-            var ex = Record.Exception(() => {
+            var ex = Record.Exception(() =>
+            {
                 hexResult = Helper.Write(obj);
             });
 
@@ -56,21 +58,22 @@ namespace SAIB.Cbor.Tests.Issues
         }
 
 
-		[Fact]
-		public void TestNullReferenceDictionary()
-		{
-			var obj = new ObjectWithNullDictionary();
+        [Fact]
+        public void TestNullReferenceDictionary()
+        {
+            var obj = new ObjectWithNullDictionary();
 
-			string hexResult = null;
+            string hexResult = null;
 
-			var ex = Record.Exception(() => {
-				hexResult = Helper.Write(obj);
-			});
+            var ex = Record.Exception(() =>
+            {
+                hexResult = Helper.Write(obj);
+            });
 
-			Assert.NotEmpty(hexResult);
-			Assert.Null(ex);
-			Assert.Equal("A1654974656D73F6", hexResult);
+            Assert.NotEmpty(hexResult);
+            Assert.Null(ex);
+            Assert.Equal("A1654974656D73F6", hexResult);
 
-		}
-	}
+        }
+    }
 }

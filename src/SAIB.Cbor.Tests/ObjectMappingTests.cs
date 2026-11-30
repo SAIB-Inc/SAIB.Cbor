@@ -75,7 +75,7 @@ namespace SAIB.Cbor.Tests
             Helper.TestWrite(obj, hexBuffer, null, options);
         }
 
-        class ObjectWithGuid
+        sealed class ObjectWithGuid
         {
             public Guid Guid { get; set; }
         }

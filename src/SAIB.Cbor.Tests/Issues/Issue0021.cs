@@ -22,7 +22,7 @@ namespace SAIB.Cbor.Tests.Issues
 
         public class LowerCaseObjectMappingConvention : IObjectMappingConvention
         {
-            private readonly IObjectMappingConvention defaultObjectMappingConvention = new DefaultObjectMappingConvention();
+            private readonly DefaultObjectMappingConvention defaultObjectMappingConvention = new DefaultObjectMappingConvention();
             private readonly INamingConvention lowerCaseNamingConvention = new LowerCaseNamingConvention();
 
             public void Apply<T>(SerializationRegistry registry, ObjectMapping<T> objectMapping)

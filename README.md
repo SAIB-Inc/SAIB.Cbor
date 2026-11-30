@@ -5,10 +5,10 @@ Fork of [Dahomey.Cbor](https://github.com/dahomey-technologies/Dahomey.Cbor) by 
 
 [![Nuget (with prereleases)](https://img.shields.io/nuget/vpre/SAIB.Cbor)](https://www.nuget.org/packages/SAIB.Cbor)
 [![](https://github.com/SAIB-Inc/SAIB.Cbor/actions/workflows/BuildAndTest.yml/badge.svg)](https://github.com/SAIB-Inc/SAIB.Cbor/actions/workflows/BuildAndTest.yml)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/SAIB-Inc/SAIB.Cbor/blob/master/LICENSE)
 
 ## Supported .NET versions
-* .NET 11.0 (`net11.0`) — SAIB.Cbor 3.1.0
+* .NET 11.0 (`net11.0`) — SAIB.Cbor 3.2.0
 
 ## Features
 * Serialization/Deserialization from/to Streams, byte buffer
@@ -42,8 +42,8 @@ https://www.nuget.org/packages/SAIB.Cbor/
 `Install-Package SAIB.Cbor`
 
 ### Compilation from source
-  1. `dotnet restore`
-  2. `dotnet pack -c Release`
+  1. `dotnet restore src/SAIB.Cbor.sln`
+  2. `dotnet pack src/SAIB.Cbor -c Release`
 
 ## Tests
 

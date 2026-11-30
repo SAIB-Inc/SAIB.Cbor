@@ -16,10 +16,10 @@ public class Issue0144
     public void ReadSemanticTag(string hexBuffer, ulong? expectedTag)
     {
         byte[] buffer = hexBuffer.HexToBytes();
-        
+
         CborReader reader = new CborReader(buffer.AsSpan());
         CborValue value = new CborValueConverter(new CborOptions()).Read(ref reader);
-        
+
         Assert.Equal(value.SemanticTag, expectedTag);
     }
 }

@@ -37,7 +37,7 @@ namespace SAIB.Cbor.Serialization.Converters
 
         public override T Read(ref CborReader reader)
         {
-            switch(reader.GetCurrentDataItemType())
+            switch (reader.GetCurrentDataItemType())
             {
                 case CborDataItemType.Unsigned:
                 case CborDataItemType.Signed:

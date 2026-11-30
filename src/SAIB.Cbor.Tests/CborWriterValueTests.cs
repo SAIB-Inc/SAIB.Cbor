@@ -2,6 +2,7 @@
 using Xunit;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace SAIB.Cbor.Tests
@@ -98,7 +99,7 @@ namespace SAIB.Cbor.Tests
         [InlineData("8401020304", "1,2,3,4", null)]
         public void WriteInt32List(string hexBuffer, string value, Type expectedExceptionType)
         {
-            CborArray array = new CborArray(value.Split(',').Select(s => (CborValue)int.Parse(s)));
+            CborArray array = new CborArray(value.Split(',').Select(s => (CborValue)int.Parse(s, CultureInfo.InvariantCulture)));
             Helper.TestWrite(array, hexBuffer, expectedExceptionType);
         }
 
@@ -121,8 +122,8 @@ namespace SAIB.Cbor.Tests
                 ["number"] = 12.12,
                 ["bool"] = true,
                 ["null"] = null,
-                ["array"] = new CborArray {1, 2},
-                ["object"] = new CborObject { [ "id" ] = 1 },
+                ["array"] = new CborArray { 1, 2 },
+                ["object"] = new CborObject { ["id"] = 1 },
             };
             Helper.TestWrite(obj, hexBuffer);
         }
@@ -149,7 +150,7 @@ namespace SAIB.Cbor.Tests
             const string hexBuffer = "80";
 
             CborArray array = new CborArray();
-            
+
             Helper.TestWrite(array, hexBuffer);
         }
     }

@@ -11,14 +11,14 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
     [RequiresDynamicCode(TrimMessages.MappingCode)]
     public class MemberMapping<T> : IMemberMapping
     {
-        private bool _isInitialized = false;
+        private bool _isInitialized;
         private readonly IObjectMapping _objectMapping;
         private readonly CborConverterRegistry _converterRegistry;
-        private string? _memberName = null;
-        private int? _memberIndex = null;
-        private ICborConverter? _converter = null;
-        private bool _canBeDeserialized = false;
-        private bool _canBeSerialized = false;
+        private string? _memberName;
+        private int? _memberIndex;
+        private ICborConverter? _converter;
+        private bool _canBeDeserialized;
+        private bool _canBeSerialized;
 
         public MemberInfo MemberInfo { get; private set; }
         public Type MemberType { get; private set; }
@@ -164,7 +164,7 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
                 type = typeof(MemberConverter<,>).MakeGenericType(typeof(T), MemberType);
             }
 
-            IMemberConverter? memberConverter = 
+            IMemberConverter? memberConverter =
                 (IMemberConverter?)Activator.CreateInstance(type, _converterRegistry, this);
 
             if (memberConverter == null)
@@ -230,7 +230,7 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
 
                     return;
                 }
-                
+
                 if (parentConverter is not null)
                 {
                     var parentConverterType = parentConverter.GetType();
@@ -244,11 +244,11 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
                         return;
                     }
                 }
-                
+
                 _converter = _converterRegistry.Lookup(MemberType);
                 return;
             }
-            
+
             VerifyMemberConverterType(_converter.GetType());
         }
 

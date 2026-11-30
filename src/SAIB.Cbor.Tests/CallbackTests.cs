@@ -8,7 +8,7 @@ namespace SAIB.Cbor.Tests
 {
     public class CallbackTests
     {
-        private class ObjectWithCallbacks : IEquatable<ObjectWithCallbacks>
+        private sealed class ObjectWithCallbacks : IEquatable<ObjectWithCallbacks>
         {
             public int Id { get; set; }
 
@@ -58,6 +58,10 @@ namespace SAIB.Cbor.Tests
                     OnSerializingCalled == other.OnSerializingCalled &&
                     OnSerializedCalled == other.OnSerializedCalled;
             }
+
+            public override bool Equals(object obj) => obj is ObjectWithCallbacks other && Equals(other);
+
+            public override int GetHashCode() => Id;
         }
 
         [Fact]
