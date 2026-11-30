@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
 namespace SAIB.Cbor.Serialization.Conventions
 {
+    [RequiresUnreferencedCode(TrimMessages.Mapping)]
     public class DiscriminatorConventionRegistry
     {
         private readonly SerializationRegistry _serializationRegistry;

@@ -2,6 +2,7 @@
 using SAIB.Cbor.Serialization;
 using SAIB.Cbor.Serialization.Conventions;
 using System;
+using System.Diagnostics.CodeAnalysis;
 
 namespace SAIB.Cbor
 {
@@ -34,6 +35,8 @@ namespace SAIB.Cbor
         IndefiniteLength = 2
     }
 
+    [RequiresUnreferencedCode(TrimMessages.Mapping)]
+    [RequiresDynamicCode(TrimMessages.MappingCode)]
     public class CborOptions
     {
         public static CborOptions Default { get; } = new CborOptions()

@@ -1,7 +1,9 @@
 ﻿using System;
+using System.Diagnostics.CodeAnalysis;
 
 namespace SAIB.Cbor.ObjectModel
 {
+    [RequiresDynamicCode(TrimMessages.DynamicObject)]
     public class CborBoolean : CborValue, IComparable<CborBoolean>, IEquatable<CborBoolean>
     {
         private readonly static CborBoolean _false = new CborBoolean(false);

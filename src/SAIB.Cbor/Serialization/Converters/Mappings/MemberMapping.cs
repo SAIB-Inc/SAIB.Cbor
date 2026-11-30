@@ -1,11 +1,14 @@
 ﻿using SAIB.Cbor.Attributes;
 using SAIB.Cbor.Util;
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 
 namespace SAIB.Cbor.Serialization.Converters.Mappings
 {
+    [RequiresUnreferencedCode(TrimMessages.Mapping)]
+    [RequiresDynamicCode(TrimMessages.MappingCode)]
     public class MemberMapping<T> : IMemberMapping
     {
         private bool _isInitialized = false;

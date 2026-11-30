@@ -1,9 +1,11 @@
 ﻿using SAIB.Cbor.ObjectModel;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 namespace SAIB.Cbor.Serialization.Converters
 {
+    [RequiresDynamicCode(TrimMessages.DynamicObject)]
     public class CborValueConverter :
         CborConverterBase<CborValue>,
         ICborConverter<CborObject?>,

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 
@@ -11,6 +12,8 @@ namespace SAIB.Cbor.Serialization.Converters
     {
         private readonly Func<IEnumerable<TI>, TC> _createRangeDelegate;
 
+        [RequiresUnreferencedCode(TrimMessages.Mapping)]
+        [RequiresDynamicCode(TrimMessages.MappingCode)]
         public ImmutableCollectionConverter(CborOptions options)
             : base(options)
         {

@@ -2,6 +2,7 @@
 using SAIB.Cbor.Serialization.Converters;
 using SAIB.Cbor.Serialization.Converters.Mappings;
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -16,6 +17,8 @@ namespace SAIB.Cbor.Serialization
         public ObjectMappingConventionRegistry ObjectMappingConventionRegistry { get; }
         public DiscriminatorConventionRegistry DiscriminatorConventionRegistry { get; }
 
+        [RequiresUnreferencedCode(TrimMessages.Mapping)]
+        [RequiresDynamicCode(TrimMessages.MappingCode)]
         public SerializationRegistry(CborOptions options)
         {
             Options = options;

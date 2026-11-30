@@ -1,7 +1,9 @@
 ﻿using System;
+using System.Diagnostics.CodeAnalysis;
 
 namespace SAIB.Cbor.ObjectModel
 {
+    [RequiresDynamicCode(TrimMessages.DynamicObject)]
     public class CborByteString : CborValue, IComparable<CborByteString>, IEquatable<CborByteString>
     {
         private ReadOnlyMemory<byte> _value;

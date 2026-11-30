@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
@@ -20,6 +21,7 @@ namespace SAIB.Cbor.Util
 
         }
 
+        [RequiresDynamicCode(TrimMessages.MappingCode)]
         public static Delegate CreateDelegate(this ConstructorInfo constructorInfo)
         {
             ParameterExpression[] parameters = constructorInfo.GetParameters()

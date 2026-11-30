@@ -1,8 +1,11 @@
 ﻿using System;
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 
 namespace SAIB.Cbor.Serialization.Converters.Mappings
 {
+    [RequiresUnreferencedCode(TrimMessages.Mapping)]
+    [RequiresDynamicCode(TrimMessages.MappingCode)]
     public class ObjectMappingRegistry
     {
         private readonly ConcurrentDictionary<Type, IObjectMapping> _objectMappings

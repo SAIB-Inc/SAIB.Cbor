@@ -1,6 +1,7 @@
 ﻿using SAIB.Cbor.Util;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -14,6 +15,7 @@ namespace SAIB.Cbor.Serialization.Converters
 
         private readonly CborOptions _options;
 
+        [RequiresDynamicCode(TrimMessages.MappingCode)]
         public EnumConverter(CborOptions options)
         {
             _options = options;

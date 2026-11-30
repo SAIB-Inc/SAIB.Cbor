@@ -76,6 +76,7 @@ namespace SAIB.Cbor.Serialization.Converters
         public IReadOnlyList<IMemberConverter> RequiredMemberConvertersForRead => _requiredMemberConvertersForRead;
         public IObjectMapping ObjectMapping => _objectMapping;
 
+        [RequiresUnreferencedCode(TrimMessages.Mapping)]
         public ObjectConverter(CborOptions options)
         {
             _options = options;

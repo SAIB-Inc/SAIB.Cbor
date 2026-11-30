@@ -1,6 +1,7 @@
 ﻿using SAIB.Cbor.Util;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Text;
@@ -8,6 +9,8 @@ using System.Text.RegularExpressions;
 
 namespace SAIB.Cbor.Serialization.Converters.Mappings
 {
+    [RequiresUnreferencedCode(TrimMessages.Mapping)]
+    [RequiresDynamicCode(TrimMessages.MappingCode)]
     public class CreatorMapping : ICreatorMapping
     {
         private bool _isInitialized = false;
