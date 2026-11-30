@@ -1,6 +1,7 @@
 ﻿using SAIB.Cbor.Serialization.Converters.Providers;
 using System;
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 
 namespace SAIB.Cbor.Serialization.Converters
@@ -11,6 +12,8 @@ namespace SAIB.Cbor.Serialization.Converters
         private readonly ConcurrentDictionary<Type, ICborConverter> _converters = new ConcurrentDictionary<Type, ICborConverter>();
         private readonly ConcurrentStack<ICborConverterProvider> _providers = new ConcurrentStack<ICborConverterProvider>();        
 
+        [RequiresUnreferencedCode(TrimMessages.Mapping)]
+        [RequiresDynamicCode(TrimMessages.MappingCode)]
         public CborConverterRegistry(CborOptions options)
         {
             _options = options;

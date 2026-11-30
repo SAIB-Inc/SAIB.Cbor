@@ -7,6 +7,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SAIB.Cbor", "SAIB.Cbor\SAIB
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SAIB.Cbor.Tests", "SAIB.Cbor.Tests\SAIB.Cbor.Tests.csproj", "{F95D4310-F3CC-4485-8568-7B3B5DAB81EC}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SAIB.Cbor.TrimSmoke", "SAIB.Cbor.TrimSmoke\SAIB.Cbor.TrimSmoke.csproj", "{187FBD6F-1554-467C-AF7A-CAF544953BF1}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +23,10 @@ Global
 		{F95D4310-F3CC-4485-8568-7B3B5DAB81EC}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F95D4310-F3CC-4485-8568-7B3B5DAB81EC}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F95D4310-F3CC-4485-8568-7B3B5DAB81EC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{187FBD6F-1554-467C-AF7A-CAF544953BF1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{187FBD6F-1554-467C-AF7A-CAF544953BF1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{187FBD6F-1554-467C-AF7A-CAF544953BF1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{187FBD6F-1554-467C-AF7A-CAF544953BF1}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

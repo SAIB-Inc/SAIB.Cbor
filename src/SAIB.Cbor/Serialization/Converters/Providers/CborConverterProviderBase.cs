@@ -1,8 +1,11 @@
 ﻿using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 
 namespace SAIB.Cbor.Serialization.Converters.Providers
 {
+    [RequiresUnreferencedCode(TrimMessages.Mapping)]
+    [RequiresDynamicCode(TrimMessages.MappingCode)]
     public abstract class CborConverterProviderBase : ICborConverterProvider
     {
         public abstract ICborConverter? GetConverter(Type type, CborOptions options);

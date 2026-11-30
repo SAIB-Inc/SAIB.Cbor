@@ -3,10 +3,12 @@ using SAIB.Cbor.Serialization.Converters;
 using SAIB.Cbor.Util;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Dynamic;
 
 namespace SAIB.Cbor.ObjectModel
 {
+    [RequiresDynamicCode(TrimMessages.DynamicObject)]
     public abstract class CborValue : DynamicObject, IComparable<CborValue>, IEquatable<CborValue>
     {
         public abstract CborValueType Type { get; }
@@ -126,6 +128,7 @@ namespace SAIB.Cbor.ObjectModel
         public abstract override int GetHashCode();
     }
 
+    [RequiresDynamicCode(TrimMessages.DynamicObject)]
     public static class CborValueConvert
     {
         public static CborValue ToValue(string? value, CborOptions? options = null)
@@ -218,6 +221,7 @@ namespace SAIB.Cbor.ObjectModel
             return value;
         }
 
+        [RequiresUnreferencedCode(TrimMessages.Mapping)]
         public static CborValue ToValue(object value, CborOptions? options = null)
         {
             options ??= CborOptions.Default;

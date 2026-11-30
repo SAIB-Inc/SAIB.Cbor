@@ -1,9 +1,11 @@
 ﻿using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 
 namespace SAIB.Cbor.ObjectModel
 {
+    [RequiresDynamicCode(TrimMessages.DynamicObject)]
     public class CborNegative : CborValue, IComparable<CborNegative>, IEquatable<CborNegative>
     {
         private const int MinPreCreatedValue = -100;

@@ -12,6 +12,7 @@ using CborPair = System.Collections.Generic.KeyValuePair<SAIB.Cbor.ObjectModel.C
 
 namespace SAIB.Cbor.ObjectModel
 {
+    [RequiresDynamicCode(TrimMessages.DynamicObject)]
     public class CborObject : 
         CborValue, 
         IComparable<CborObject>, 
@@ -203,6 +204,7 @@ namespace SAIB.Cbor.ObjectModel
             return ((IEnumerable)_pairs).GetEnumerator();
         }
 
+        [RequiresUnreferencedCode(TrimMessages.Mapping)]
         public static CborObject FromObject<T>(T obj, CborOptions? options = null)
         {
             options ??= CborOptions.Default;
@@ -217,6 +219,7 @@ namespace SAIB.Cbor.ObjectModel
             return cborObjectConverter.Read(ref reader);
         }
 
+        [RequiresUnreferencedCode(TrimMessages.Mapping)]
         public T ToObject<T>(CborOptions? options = null)
         {
             options ??= CborOptions.Default;

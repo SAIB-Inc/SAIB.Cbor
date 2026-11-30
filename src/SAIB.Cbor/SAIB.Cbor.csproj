@@ -2,9 +2,12 @@
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
-    <VersionPrefix>3.1.0</VersionPrefix>
+    <VersionPrefix>3.2.0</VersionPrefix>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
     <PackageId>SAIB.Cbor</PackageId>
     <PackageReleaseNotes>cf. https://github.com/SAIB-Inc/SAIB.Cbor/releases/tag/$(Version)</PackageReleaseNotes>
     <Authors>Clark Alesna;Michaël Catanzariti</Authors>

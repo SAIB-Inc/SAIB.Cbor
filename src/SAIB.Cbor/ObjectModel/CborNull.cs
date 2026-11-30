@@ -1,7 +1,9 @@
 ﻿using System;
+using System.Diagnostics.CodeAnalysis;
 
 namespace SAIB.Cbor.ObjectModel
 {
+    [RequiresDynamicCode(TrimMessages.DynamicObject)]
     public class CborNull : CborValue, IComparable<CborNull>, IEquatable<CborNull>
     {
         public override CborValueType Type { get { return CborValueType.Null; } }

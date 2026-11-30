@@ -1,10 +1,12 @@
 ﻿using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
 namespace SAIB.Cbor.Util
 {
     public static class TypeExtensions
     {
+        [RequiresUnreferencedCode(TrimMessages.Mapping)]
         public static object? GetDefaultValue(this Type type)
         {
             if (type.IsClass)

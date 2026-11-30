@@ -1,6 +1,10 @@
 using SAIB.Cbor.Serialization;
+using SAIB.Cbor.Util;
 using System;
 using System.Buffers;
+using System.Diagnostics.CodeAnalysis;
+using System.Linq;
+using System.Reflection;
 using Xunit;
 
 namespace SAIB.Cbor.Tests
@@ -185,6 +189,29 @@ namespace SAIB.Cbor.Tests
             Assert.Equal("00", Convert.ToHexString(reader.Buffer));
             Assert.Equal(0, reader.ReadInt32());
             Assert.Empty(reader.Buffer.ToArray());
+        }
+
+        [Fact]
+        public void ReaderAndWriterCarryNoTrimOrAotRequirement()
+        {
+            // No IsTrimmable or IsAotCompatible stamp, so partial-trim apps keep the assembly whole.
+            Assert.DoesNotContain(typeof(Cbor).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>(), a => a.Key is "IsTrimmable" or "IsAotCompatible");
+            // The one list of the types that carry no requirement, each with all its members.
+            Type[] unmarked = { typeof(CborReader), typeof(CborWriter), typeof(CborReaderBookmark), typeof(CborException), typeof(CountingBufferWriter), typeof(ByteBufferWriter) };
+            BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+            foreach (Type type in unmarked)
+            {
+                foreach (MemberInfo member in type.GetMembers(all).Prepend(type))
+                {
+                    Assert.False(member.IsDefined(typeof(RequiresUnreferencedCodeAttribute), false), $"{type.Name}.{member.Name}");
+                    Assert.False(member.IsDefined(typeof(RequiresDynamicCodeAttribute), false), $"{type.Name}.{member.Name}");
+                }
+            }
+            foreach (Type entry in new[] { typeof(Cbor), typeof(CborOptions) })
+            {
+                Assert.True(entry.IsDefined(typeof(RequiresUnreferencedCodeAttribute), false), entry.Name);
+                Assert.True(entry.IsDefined(typeof(RequiresDynamicCodeAttribute), false), entry.Name);
+            }
         }
 
         private static byte[] ReadByteStringPayload(string encodedHex)

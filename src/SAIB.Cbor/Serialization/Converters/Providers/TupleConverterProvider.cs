@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 
 namespace SAIB.Cbor.Serialization.Converters.Providers
 {
+    [RequiresUnreferencedCode(TrimMessages.Mapping)]
+    [RequiresDynamicCode(TrimMessages.MappingCode)]
     public class TupleConverterProvider : CborConverterProviderBase
     {
         private static readonly HashSet<Type> ValueTupleTypes = new HashSet<Type>(

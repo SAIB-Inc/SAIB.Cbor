@@ -1,10 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 
 namespace SAIB.Cbor.Serialization.Converters.Providers
 {
+    [RequiresUnreferencedCode(TrimMessages.Mapping)]
+    [RequiresDynamicCode(TrimMessages.MappingCode)]
     public class CollectionConverterProvider : CborConverterProviderBase
     {
         public override ICborConverter? GetConverter(Type type, CborOptions options)

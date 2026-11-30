@@ -4,6 +4,7 @@ using SAIB.Cbor.Util;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
@@ -14,6 +15,8 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
 {
     public class DefaultObjectMappingConvention : IObjectMappingConvention
     {
+        [RequiresUnreferencedCode(TrimMessages.Mapping)]
+        [RequiresDynamicCode(TrimMessages.MappingCode)]
         public void Apply<T>(SerializationRegistry registry, ObjectMapping<T> objectMapping)
         {
             Type type = objectMapping.ObjectType;
@@ -198,6 +201,7 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
             }
         }
 
+        [RequiresUnreferencedCode(TrimMessages.Mapping)]
         private void ProcessShouldSerializeMethod<T>(MemberMapping<T> memberMapping)
         {
             string shouldSerializeMethodName = "ShouldSerialize" + memberMapping.MemberInfo.Name;

@@ -5,6 +5,7 @@ using SAIB.Cbor.Util;
 using System;
 using System.Buffers;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.IO.Pipelines;
 using System.Runtime.CompilerServices;
@@ -13,6 +14,8 @@ using System.Threading.Tasks;
 
 namespace SAIB.Cbor
 {
+    [RequiresUnreferencedCode(TrimMessages.Mapping)]
+    [RequiresDynamicCode(TrimMessages.MappingCode)]
     public static class Cbor
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

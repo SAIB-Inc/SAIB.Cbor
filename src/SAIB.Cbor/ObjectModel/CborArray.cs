@@ -4,11 +4,13 @@ using SAIB.Cbor.Util;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text;
 
 namespace SAIB.Cbor.ObjectModel
 {
+    [RequiresDynamicCode(TrimMessages.DynamicObject)]
     public class CborArray : CborValue, ICollection<CborValue>, IComparable<CborArray>, IEquatable<CborArray>
     {
         public override CborValueType Type { get { return CborValueType.Array; } }
@@ -177,6 +179,7 @@ namespace SAIB.Cbor.ObjectModel
             return hash;
         }
 
+        [RequiresUnreferencedCode(TrimMessages.Mapping)]
         public static CborArray FromCollection<T>(IEnumerable<T> collection, CborOptions? options = null)
         {
             options ??= CborOptions.Default;
@@ -185,6 +188,7 @@ namespace SAIB.Cbor.ObjectModel
             return new CborArray(values);
         }
 
+        [RequiresUnreferencedCode(TrimMessages.Mapping)]
         public T ToCollection<T>(CborOptions? options = null) 
             where T : ICollection
         {
