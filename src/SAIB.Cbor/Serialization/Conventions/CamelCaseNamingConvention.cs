@@ -2,8 +2,10 @@
 
 namespace SAIB.Cbor.Serialization.Conventions
 {
+    /// <summary>Names members in camel case: the first letter is lowercased.</summary>
     public class CamelCaseNamingConvention : INamingConvention
     {
+        /// <inheritdoc />
         public string GetPropertyName(MemberInfo member)
         {
             string reflectionName = member.Name;

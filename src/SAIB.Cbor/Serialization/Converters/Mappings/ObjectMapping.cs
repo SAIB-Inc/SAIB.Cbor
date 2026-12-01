@@ -26,9 +26,12 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
         private ICreatorMapping? _creatorMapping;
         private Action? _orderByAction;
 
+        /// <inheritdoc />
         public Type ObjectType { get; private set; }
 
+        /// <inheritdoc />
         public INamingConvention? NamingConvention { get; private set; }
+        /// <inheritdoc />
         public IReadOnlyCollection<IMemberMapping> MemberMappings
         {
             get
@@ -37,6 +40,7 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
                 return _memberMappings;
             }
         }
+        /// <inheritdoc />
         public ICreatorMapping? CreatorMapping
         {
             get
@@ -45,15 +49,26 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
                 return _creatorMapping;
             }
         }
+        /// <inheritdoc />
         public Delegate? OnSerializingMethod { get; private set; }
+        /// <inheritdoc />
         public Delegate? OnSerializedMethod { get; private set; }
+        /// <inheritdoc />
         public Delegate? OnDeserializingMethod { get; private set; }
+        /// <inheritdoc />
         public Delegate? OnDeserializedMethod { get; private set; }
+        /// <inheritdoc />
         public CborDiscriminatorPolicy DiscriminatorPolicy { get; private set; }
+        /// <inheritdoc />
         public object? Discriminator { get; private set; }
+        /// <inheritdoc />
         public LengthMode LengthMode { get; private set; }
+        /// <inheritdoc />
         public CborObjectFormat ObjectFormat { get; private set; }
 
+        /// <summary>Creates an empty mapping for type T.</summary>
+        /// <param name="registry">The serialization registry that owns the mapping.</param>
+        /// <param name="options">The options in use; the mapping starts with their object format and naming convention.</param>
         public ObjectMapping(SerializationRegistry registry, CborOptions options)
         {
             _registry = registry;
@@ -68,6 +83,8 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
             AutoMap();
         }
 
+        /// <summary>Fills the mapping from the type, using the object mapping convention.</summary>
+        /// <returns>The mapping, for chaining.</returns>
         public ObjectMapping<T> AutoMap()
         {
             IObjectMappingConvention convention = _registry.ObjectMappingConventionRegistry.Lookup<T>();
@@ -75,6 +92,9 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
             return this;
         }
 
+        /// <summary>Sets the discriminator that identifies the type, and adds the discriminator member when a discriminator convention is registered.</summary>
+        /// <param name="discriminator">The discriminator.</param>
+        /// <returns>The mapping, for chaining.</returns>
         public ObjectMapping<T> SetDiscriminator(object discriminator)
         {
             Discriminator = discriminator;
@@ -92,6 +112,9 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
             return this;
         }
 
+        /// <summary>Sets the naming convention that names the members.</summary>
+        /// <param name="namingConvention">The naming convention.</param>
+        /// <returns>The mapping, for chaining.</returns>
         public ObjectMapping<T> SetNamingConvention(INamingConvention namingConvention)
         {
             NamingConvention = namingConvention;
@@ -110,6 +133,10 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
             return MapMember(memberInfo, memberType);
         }
 
+        /// <summary>Maps a member of the given type and adds it to the mapping.</summary>
+        /// <param name="memberInfo">The property or field to map.</param>
+        /// <param name="memberType">The type of the member.</param>
+        /// <returns>The member mapping.</returns>
         public MemberMapping<T> MapMember(MemberInfo memberInfo, Type memberType)
         {
             MemberMapping<T> memberMapping = new MemberMapping<T>(_registry.ConverterRegistry, this, memberInfo, memberType);
@@ -117,34 +144,51 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
             return memberMapping;
         }
 
+        /// <summary>Maps a field and adds it to the mapping.</summary>
+        /// <param name="fieldInfo">The field to map.</param>
+        /// <returns>The member mapping.</returns>
         public MemberMapping<T> MapMember(FieldInfo fieldInfo)
         {
             return MapMember(fieldInfo, fieldInfo.FieldType);
         }
 
+        /// <summary>Maps a property and adds it to the mapping.</summary>
+        /// <param name="propertyInfo">The property to map.</param>
+        /// <returns>The member mapping.</returns>
         public MemberMapping<T> MapMember(PropertyInfo propertyInfo)
         {
             return MapMember(propertyInfo, propertyInfo.PropertyType);
         }
 
+        /// <summary>Adds member mappings to the mapping.</summary>
+        /// <param name="memberMappings">The member mappings to add.</param>
+        /// <returns>The mapping, for chaining.</returns>
         public ObjectMapping<T> AddMemberMappings(IReadOnlyCollection<IMemberMapping> memberMappings)
         {
             _memberMappings.AddRange(memberMappings);
             return this;
         }
 
+        /// <summary>Replaces the member mappings of the mapping.</summary>
+        /// <param name="memberMappings">The new member mappings.</param>
+        /// <returns>The mapping, for chaining.</returns>
         public ObjectMapping<T> SetMemberMappings(IEnumerable<IMemberMapping> memberMappings)
         {
             _memberMappings = memberMappings.ToList();
             return this;
         }
 
+        /// <summary>Removes every member mapping.</summary>
+        /// <returns>The mapping, for chaining.</returns>
         public ObjectMapping<T> ClearMemberMappings()
         {
             _memberMappings.Clear();
             return this;
         }
 
+        /// <summary>Sets a constructor as the creator of the object.</summary>
+        /// <param name="constructorInfo">The constructor to call.</param>
+        /// <returns>The creator mapping, to name the members whose values it takes.</returns>
         public CreatorMapping MapCreator(ConstructorInfo constructorInfo)
         {
             ArgumentNullException.ThrowIfNull(constructorInfo);
@@ -164,6 +208,9 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
             return creatorMapping;
         }
 
+        /// <summary>Sets a delegate as the creator of the object.</summary>
+        /// <param name="creatorFunc">The delegate to call.</param>
+        /// <returns>The creator mapping, to name the members whose values it takes.</returns>
         public CreatorMapping MapCreator(Delegate creatorFunc)
         {
             ArgumentNullException.ThrowIfNull(creatorFunc);
@@ -173,6 +220,9 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
             return creatorMapping;
         }
 
+        /// <summary>Sets the creator of the object from a lambda that is either a <c>new</c> expression or a static method call.</summary>
+        /// <param name="creatorLambda">The lambda that creates the object.</param>
+        /// <returns>The creator mapping, to name the members whose values it takes.</returns>
         public CreatorMapping MapCreator(Expression<Func<T, T>> creatorLambda)
         {
             ArgumentNullException.ThrowIfNull(creatorLambda);
@@ -189,36 +239,54 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
             throw new ArgumentException("creatorLambda should be a 'new' or a static 'method call' expression");
         }
 
+        /// <summary>Sets the creator mapping of the object.</summary>
+        /// <param name="creatorMapping">The creator mapping.</param>
+        /// <returns>The mapping, for chaining.</returns>
         public ObjectMapping<T> SetCreatorMapping(ICreatorMapping creatorMapping)
         {
             _creatorMapping = creatorMapping;
             return this;
         }
 
+        /// <summary>Sets the callback called before the object is serialized.</summary>
+        /// <param name="onSerializingMethod">The callback.</param>
+        /// <returns>The mapping, for chaining.</returns>
         public ObjectMapping<T> SetOnSerializingMethod(Action<T> onSerializingMethod)
         {
             OnSerializingMethod = onSerializingMethod;
             return this;
         }
 
+        /// <summary>Sets the callback called after the object is serialized.</summary>
+        /// <param name="onSerializedMethod">The callback.</param>
+        /// <returns>The mapping, for chaining.</returns>
         public ObjectMapping<T> SetOnSerializedMethod(Action<T> onSerializedMethod)
         {
             OnSerializedMethod = onSerializedMethod;
             return this;
         }
 
+        /// <summary>Sets the callback called before the object is deserialized.</summary>
+        /// <param name="onDeserializingMethod">The callback.</param>
+        /// <returns>The mapping, for chaining.</returns>
         public ObjectMapping<T> SetOnDeserializingMethod(Action<T> onDeserializingMethod)
         {
             OnDeserializingMethod = onDeserializingMethod;
             return this;
         }
 
+        /// <summary>Sets the callback called after the object is deserialized.</summary>
+        /// <param name="onDeserializedMethod">The callback.</param>
+        /// <returns>The mapping, for chaining.</returns>
         public ObjectMapping<T> SetOnDeserializedMethod(Action<T> onDeserializedMethod)
         {
             OnDeserializedMethod = onDeserializedMethod;
             return this;
         }
 
+        /// <summary>Sets the policy that decides when the discriminator is written, and adds the discriminator member when it is always written.</summary>
+        /// <param name="discriminatorPolicy">The discriminator policy.</param>
+        /// <returns>The mapping, for chaining.</returns>
         public ObjectMapping<T> SetDiscriminatorPolicy(CborDiscriminatorPolicy discriminatorPolicy)
         {
             DiscriminatorPolicy = discriminatorPolicy;
@@ -237,12 +305,18 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
             return this;
         }
 
+        /// <summary>Sets the length mode used to write the object.</summary>
+        /// <param name="lengthMode">The length mode.</param>
+        /// <returns>The mapping, for chaining.</returns>
         public ObjectMapping<T> SetLengthMode(LengthMode lengthMode)
         {
             LengthMode = lengthMode;
             return this;
         }
 
+        /// <summary>Orders the members of the mapping by a key, when the mapping is initialized.</summary>
+        /// <typeparam name="TP">The type of the key.</typeparam>
+        /// <param name="propertySelector">The function that gives the key of a member mapping.</param>
         public void SetOrderBy<TP>(Func<IMemberMapping, TP> propertySelector)
         {
             _orderByAction = () =>
@@ -253,6 +327,7 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
             };
         }
 
+        /// <inheritdoc />
         public bool IsCreatorMember(ReadOnlySpan<byte> memberName)
         {
             if (CreatorMapping == null || CreatorMapping.MemberNames == null)
@@ -271,6 +346,7 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
             return false;
         }
 
+        /// <inheritdoc />
         public bool IsCreatorMember(int memberIndex)
         {
             if (CreatorMapping == null || CreatorMapping.MemberIndexes == null)
@@ -298,6 +374,7 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
             ObjectFormat = objectFormat;
         }
 
+        /// <inheritdoc />
         public IReadOnlyCollection<IMemberMapping> GetMemberMappingsForConverter(ICborConverter converter)
         {
             EnsureInitialize(converter);

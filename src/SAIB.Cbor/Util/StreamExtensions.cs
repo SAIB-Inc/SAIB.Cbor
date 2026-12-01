@@ -4,15 +4,24 @@ using System.Threading.Tasks;
 
 namespace System.IO
 {
+    /// <summary>The result of reading a stream into a pooled buffer.</summary>
     public class AsyncReadResult
     {
+        /// <summary>The pooled buffer holding the data read.</summary>
         public IMemoryOwner<byte>? MemoryOwner { get; set; }
 
+        /// <summary>The number of bytes read into the buffer.</summary>
         public int DataRead { get; set; }
     }
 
+    /// <summary>Extension methods for <see cref="Stream"/>.</summary>
     public static class StreamExtensions
     {
+        /// <summary>Reads the rest of a stream into a pooled buffer.</summary>
+        /// <param name="stream">The stream to read.</param>
+        /// <param name="sizeHint">The initial buffer size used when the stream cannot seek.</param>
+        /// <param name="cancellationToken">The token to cancel the read.</param>
+        /// <returns>The buffer and the number of bytes read.</returns>
         public static async ValueTask<AsyncReadResult> ReadAndGivePreciseLengthAsync(this Stream stream, int sizeHint, CancellationToken cancellationToken = default)
         {
             AsyncReadResult result = new AsyncReadResult();
@@ -55,6 +64,11 @@ namespace System.IO
             return result;
         }
 
+        /// <summary>Reads the rest of a stream into a pooled buffer, which can be longer than the data read.</summary>
+        /// <param name="stream">The stream to read.</param>
+        /// <param name="sizeHint">The initial buffer size used when the stream cannot seek.</param>
+        /// <param name="cancellationToken">The token to cancel the read.</param>
+        /// <returns>The pooled buffer holding the data.</returns>
         public static async ValueTask<IMemoryOwner<byte>> ReadAsync(this Stream stream, int sizeHint, CancellationToken cancellationToken = default)
         {
             IMemoryOwner<byte> buffer;

@@ -6,10 +6,12 @@ using System.Linq;
 
 namespace SAIB.Cbor.Serialization.Converters.Providers
 {
+    /// <summary>Provides converters for arrays, dictionaries and collections.</summary>
     [RequiresUnreferencedCode(TrimMessages.Mapping)]
     [RequiresDynamicCode(TrimMessages.MappingCode)]
     public class CollectionConverterProvider : CborConverterProviderBase
     {
+        /// <inheritdoc />
         public override ICborConverter? GetConverter(Type type, CborOptions options)
         {
             if (type.IsArray)

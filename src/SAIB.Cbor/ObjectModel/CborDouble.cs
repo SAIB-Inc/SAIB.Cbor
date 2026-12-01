@@ -6,6 +6,7 @@ using System.Linq;
 
 namespace SAIB.Cbor.ObjectModel
 {
+    /// <summary>A CBOR double-precision number.</summary>
     [RequiresDynamicCode(TrimMessages.DynamicObject)]
     public class CborDouble : CborValue, IComparable<CborDouble>, IEquatable<CborDouble>
     {
@@ -20,6 +21,7 @@ namespace SAIB.Cbor.ObjectModel
 
         private double _value;
 
+        /// <inheritdoc />
         public override CborValueType Type { get { return CborValueType.Double; } }
 
         private CborDouble(double value)
@@ -27,16 +29,23 @@ namespace SAIB.Cbor.ObjectModel
             _value = value;
         }
 
+        /// <inheritdoc />
         public override T Value<T>()
         {
             return Primitive<double, T>.Converter(_value);
         }
 
+        /// <summary>Sets the value from a value of type T.</summary>
+        /// <typeparam name="T">The type of the new value.</typeparam>
+        /// <param name="value">The new value.</param>
         public void SetValue<T>(T value)
         {
             _value = Primitive<T, double>.Converter(value);
         }
 
+        /// <summary>Converts a double to a CBOR double-precision number.</summary>
+        /// <param name="value">The value to convert.</param>
+        /// <returns>The CBOR double-precision number for the value.</returns>
         public static implicit operator CborDouble(double value)
         {
             int intValue = (int)value;
@@ -48,11 +57,13 @@ namespace SAIB.Cbor.ObjectModel
             return new CborDouble(value);
         }
 
+        /// <inheritdoc />
         public override string ToString()
         {
             return _value.ToString(CultureInfo.InvariantCulture);
         }
 
+        /// <inheritdoc />
         public override int CompareTo(CborValue? other)
         {
             if (other == null)
@@ -68,6 +79,7 @@ namespace SAIB.Cbor.ObjectModel
             return CompareTypeTo(other);
         }
 
+        /// <inheritdoc />
         public int CompareTo(CborDouble? other)
         {
             if (other == null)
@@ -78,11 +90,13 @@ namespace SAIB.Cbor.ObjectModel
             return _value.CompareTo(other._value);
         }
 
+        /// <inheritdoc />
         public bool Equals(CborDouble? other)
         {
             return other != null && _value.Equals(other._value);
         }
 
+        /// <inheritdoc />
         public override bool Equals(object? obj)
         {
             if (obj == null || !(obj is CborDouble value))
@@ -93,6 +107,7 @@ namespace SAIB.Cbor.ObjectModel
             return _value.Equals(value._value);
         }
 
+        /// <inheritdoc />
         public override int GetHashCode()
         {
             int hash = 17;

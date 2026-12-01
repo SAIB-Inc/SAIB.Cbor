@@ -9,102 +9,149 @@ using System.Text;
 
 namespace SAIB.Cbor.Serialization
 {
+    /// <summary>Supplies the items of a map while it is written.</summary>
+    /// <typeparam name="TC">The type of the context passed along.</typeparam>
     public interface ICborMapWriter<TC>
     {
+        /// <summary>Gets the number of items of the map.</summary>
+        /// <param name="context">The context passed along.</param>
+        /// <returns>The number of items, or -1 to write an indefinite-length map.</returns>
         int GetMapSize(ref TC context);
+        /// <summary>Writes the next item of the map.</summary>
+        /// <param name="writer">The writer to write the item to.</param>
+        /// <param name="context">The context passed along.</param>
+        /// <returns>True to be called again for the next item; false when the map is complete, which may be right after the last item was written.</returns>
         bool WriteMapItem(ref CborWriter writer, ref TC context);
     }
 
+    /// <summary>Supplies the items of an array while it is written.</summary>
+    /// <typeparam name="TC">The type of the context passed along.</typeparam>
     public interface ICborArrayWriter<TC>
     {
+        /// <summary>Gets the number of items of the array.</summary>
+        /// <param name="context">The context passed along.</param>
+        /// <returns>The number of items, or -1 to write an indefinite-length array.</returns>
         int GetArraySize(ref TC context);
+        /// <summary>Writes the next item of the array.</summary>
+        /// <param name="writer">The writer to write the item to.</param>
+        /// <param name="context">The context passed along.</param>
+        /// <returns>True to be called again for the next item; false when the array is complete, which may be right after the last item was written.</returns>
         bool WriteArrayItem(ref CborWriter writer, ref TC context);
     }
 
+    /// <summary>Writes CBOR data items to a buffer writer.</summary>
     public ref struct CborWriter
     {
         private const byte INDEFINITE_LENGTH = 31;
 
         private IBufferWriter<byte> _bufferWriter;
 
+        /// <summary>The buffer writer that receives the data.</summary>
         public IBufferWriter<byte> BufferWriter => _bufferWriter;
 
+        /// <summary>Creates a writer over a buffer writer.</summary>
+        /// <param name="bufferWriter">The buffer writer that receives the data.</param>
         public CborWriter(IBufferWriter<byte> bufferWriter)
         {
             _bufferWriter = bufferWriter;
         }
 
+        /// <summary>Writes a semantic tag, which applies to the data item written next.</summary>
+        /// <param name="semanticTag">The tag number.</param>
         public void WriteSemanticTag(ulong semanticTag)
         {
             WriteInteger(CborMajorType.SemanticTag, semanticTag);
         }
 
+        /// <summary>Writes a null.</summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void WriteNull()
         {
             WritePrimitive(CborPrimitive.Null);
         }
 
+        /// <summary>Writes a boolean.</summary>
+        /// <param name="value">The value to write.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void WriteBoolean(bool value)
         {
             WritePrimitive(value ? CborPrimitive.True : CborPrimitive.False);
         }
 
+        /// <summary>Writes a signed 8-bit integer.</summary>
+        /// <param name="value">The value to write.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void WriteSByte(sbyte value)
         {
             WriteSigned(value);
         }
 
+        /// <summary>Writes an unsigned 8-bit integer.</summary>
+        /// <param name="value">The value to write.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void WriteByte(byte value)
         {
             WriteUnsigned(value);
         }
 
+        /// <summary>Writes a signed 16-bit integer.</summary>
+        /// <param name="value">The value to write.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void WriteInt16(short value)
         {
             WriteSigned(value);
         }
 
+        /// <summary>Writes an unsigned 16-bit integer.</summary>
+        /// <param name="value">The value to write.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void WriteUInt16(ushort value)
         {
             WriteUnsigned(value);
         }
 
+        /// <summary>Writes a signed 32-bit integer.</summary>
+        /// <param name="value">The value to write.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void WriteInt32(int value)
         {
             WriteSigned(value);
         }
 
+        /// <summary>Writes an unsigned 32-bit integer.</summary>
+        /// <param name="value">The value to write.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void WriteUInt32(uint value)
         {
             WriteSigned(value);
         }
 
+        /// <summary>Writes a signed 64-bit integer.</summary>
+        /// <param name="value">The value to write.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void WriteInt64(long value)
         {
             WriteSigned(value);
         }
 
+        /// <summary>Writes an unsigned 64-bit integer.</summary>
+        /// <param name="value">The value to write.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void WriteUInt64(ulong value)
         {
             WriteUnsigned(value);
         }
 
+        /// <summary>Writes a half-precision number.</summary>
+        /// <param name="value">The value to write.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void WriteHalf(Half value)
         {
             InternalWriteHalf(value);
         }
 
+        /// <summary>Writes a single-precision number, using half precision when the value is held exactly.</summary>
+        /// <param name="value">The value to write.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void WriteSingle(float value)
         {
@@ -134,6 +181,8 @@ namespace SAIB.Cbor.Serialization
             InternalWriteSingle(value);
         }
 
+        /// <summary>Writes a double-precision number, using the smallest of half, single and double precision that holds the value exactly.</summary>
+        /// <param name="value">The value to write.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void WriteDouble(double value)
         {
@@ -170,12 +219,16 @@ namespace SAIB.Cbor.Serialization
             InternalWriteDouble(value);
         }
 
+        /// <summary>Writes a decimal number.</summary>
+        /// <param name="value">The value to write.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void WriteDecimal(decimal value)
         {
             InternalWriteDecimal(value);
         }
 
+        /// <summary>Writes a text string; a null value is written as CBOR null.</summary>
+        /// <param name="value">The text to write.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void WriteString(string? value)
         {
@@ -198,6 +251,8 @@ namespace SAIB.Cbor.Serialization
             _bufferWriter.Advance(byteCount);
         }
 
+        /// <summary>Writes a text string from UTF-8 bytes; an empty span is written as CBOR null.</summary>
+        /// <param name="value">The UTF-8 bytes of the text.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void WriteString(ReadOnlySpan<byte> value)
         {
@@ -211,6 +266,8 @@ namespace SAIB.Cbor.Serialization
             _bufferWriter.Write(value);
         }
 
+        /// <summary>Writes a single character as a text string.</summary>
+        /// <param name="value">The character to write.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void WriteChar(char value)
         {
@@ -239,6 +296,8 @@ namespace SAIB.Cbor.Serialization
             WriteSize(CborMajorType.TextString, size);
         }
 
+        /// <summary>Writes a byte string.</summary>
+        /// <param name="value">The bytes to write.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void WriteByteString(ReadOnlySpan<byte> value)
         {
@@ -246,6 +305,8 @@ namespace SAIB.Cbor.Serialization
             _bufferWriter.Write(value);
         }
 
+        /// <summary>Writes a byte string from a sequence.</summary>
+        /// <param name="value">The bytes to write.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void WriteByteString(ReadOnlySequence<byte> value)
         {
@@ -267,11 +328,15 @@ namespace SAIB.Cbor.Serialization
             WriteSize(CborMajorType.ByteString, size);
         }
 
+        /// <summary>Writes the start of a map.</summary>
+        /// <param name="size">The number of items, or -1 for an indefinite-length map.</param>
         public void WriteBeginMap(int size)
         {
             WriteSize(CborMajorType.Map, size);
         }
 
+        /// <summary>Writes the end of a map; a break marker is written only for an indefinite-length map.</summary>
+        /// <param name="size">The number of items given to <see cref="WriteBeginMap(int)"/>.</param>
         public void WriteEndMap(int size)
         {
             if (size == -1)
@@ -280,6 +345,10 @@ namespace SAIB.Cbor.Serialization
             }
         }
 
+        /// <summary>Writes a whole map, asking a map writer for its size and items.</summary>
+        /// <typeparam name="TC">The type of the context passed along.</typeparam>
+        /// <param name="mapWriter">The object that supplies the map.</param>
+        /// <param name="context">The context passed along.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void WriteMap<TC>(ICborMapWriter<TC> mapWriter, ref TC context)
         {
@@ -289,11 +358,15 @@ namespace SAIB.Cbor.Serialization
             WriteEndMap(size);
         }
 
+        /// <summary>Writes the start of an array.</summary>
+        /// <param name="size">The number of items, or -1 for an indefinite-length array.</param>
         public void WriteBeginArray(int size)
         {
             WriteSize(CborMajorType.Array, size);
         }
 
+        /// <summary>Writes the end of an array; a break marker is written only for an indefinite-length array.</summary>
+        /// <param name="size">The number of items given to <see cref="WriteBeginArray(int)"/>.</param>
         public void WriteEndArray(int size)
         {
             if (size == -1)
@@ -302,6 +375,10 @@ namespace SAIB.Cbor.Serialization
             }
         }
 
+        /// <summary>Writes a whole array, asking an array writer for its size and items.</summary>
+        /// <typeparam name="TC">The type of the context passed along.</typeparam>
+        /// <param name="arrayWriter">The object that supplies the array.</param>
+        /// <param name="context">The context passed along.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void WriteArray<TC>(ICborArrayWriter<TC> arrayWriter, ref TC context)
         {

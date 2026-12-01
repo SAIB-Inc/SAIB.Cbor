@@ -31,8 +31,11 @@ namespace SAIB.Cbor.Attributes
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct)]
     public class CborObjectFormatAttribute : Attribute
     {
+        /// <summary>The format used to serialize the annotated type.</summary>
         public CborObjectFormat ObjectFormat { get; set; }
 
+        /// <summary>Creates the attribute with the object format to use.</summary>
+        /// <param name="objectFormat">The format used to serialize the type.</param>
         public CborObjectFormatAttribute(CborObjectFormat objectFormat)
         {
             ObjectFormat = objectFormat;

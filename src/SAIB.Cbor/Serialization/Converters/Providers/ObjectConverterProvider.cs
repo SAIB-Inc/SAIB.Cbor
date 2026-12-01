@@ -4,10 +4,12 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace SAIB.Cbor.Serialization.Converters.Providers
 {
+    /// <summary>Provides converters for nullable values and for classes, interfaces and structs.</summary>
     [RequiresUnreferencedCode(TrimMessages.Mapping)]
     [RequiresDynamicCode(TrimMessages.MappingCode)]
     public class ObjectConverterProvider : CborConverterProviderBase
     {
+        /// <inheritdoc />
         public override ICborConverter? GetConverter(Type type, CborOptions options)
         {
             Type? nullableUnderlyingType = Nullable.GetUnderlyingType(type);

@@ -5,15 +5,21 @@ using System.Text;
 
 namespace SAIB.Cbor.Serialization.Converters
 {
+    /// <summary>Converts a date and time to and from CBOR, using the date format of the options when writing.</summary>
     public class DateTimeConverter : CborConverterBase<DateTime>
     {
         private readonly CborOptions _options;
 
+        /// <summary>Creates the converter.</summary>
+        /// <param name="options">The options that choose the date format.</param>
         public DateTimeConverter(CborOptions options)
         {
             _options = options;
         }
 
+        /// <summary>Reads a date and time from an ISO 8601 text string or from a Unix time in seconds, as an integer or a floating-point number.</summary>
+        /// <param name="reader">The reader positioned at the value.</param>
+        /// <returns>The date and time read.</returns>
         public override DateTime Read(ref CborReader reader)
         {
             switch (reader.GetCurrentDataItemType())

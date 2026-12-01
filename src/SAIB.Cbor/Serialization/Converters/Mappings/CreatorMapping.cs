@@ -9,6 +9,7 @@ using System.Text.RegularExpressions;
 
 namespace SAIB.Cbor.Serialization.Converters.Mappings
 {
+    /// <summary>Creates objects by calling a constructor or a static method with values read from the data.</summary>
     [RequiresUnreferencedCode(TrimMessages.Mapping)]
     [RequiresDynamicCode(TrimMessages.MappingCode)]
     public class CreatorMapping : ICreatorMapping
@@ -21,6 +22,7 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
         private List<int>? _memberIndexes;
         private List<object?>? _defaultValues;
 
+        /// <inheritdoc />
         public IReadOnlyCollection<RawString>? MemberNames
         {
             get
@@ -30,6 +32,7 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
             }
         }
 
+        /// <inheritdoc />
         public IReadOnlyCollection<int>? MemberIndexes
         {
             get
@@ -39,6 +42,9 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
             }
         }
 
+        /// <summary>Creates the mapping for a constructor.</summary>
+        /// <param name="objectMapping">The object mapping that owns the creator.</param>
+        /// <param name="constructorInfo">The constructor to call.</param>
         public CreatorMapping(IObjectMapping objectMapping, ConstructorInfo constructorInfo)
         {
             _objectMapping = objectMapping;
@@ -46,6 +52,9 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
             _parameters = constructorInfo.GetParameters();
         }
 
+        /// <summary>Creates the mapping for a delegate.</summary>
+        /// <param name="objectMapping">The object mapping that owns the creator.</param>
+        /// <param name="delegate">The delegate to call.</param>
         public CreatorMapping(IObjectMapping objectMapping, Delegate @delegate)
         {
             _objectMapping = objectMapping;
@@ -53,6 +62,9 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
             _parameters = @delegate.Method.GetParameters();
         }
 
+        /// <summary>Creates the mapping for a static method.</summary>
+        /// <param name="objectMapping">The object mapping that owns the creator.</param>
+        /// <param name="method">The method to call.</param>
         public CreatorMapping(IObjectMapping objectMapping, MethodInfo method)
         {
             _objectMapping = objectMapping;
@@ -60,11 +72,15 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
             _parameters = method.GetParameters();
         }
 
+        /// <summary>Sets the names of the members passed to the creator, in parameter order.</summary>
+        /// <param name="memberNames">The member names.</param>
         public void SetMemberNames(IReadOnlyCollection<RawString> memberNames)
         {
             _memberNames = memberNames.ToList();
         }
 
+        /// <summary>Sets the names of the members passed to the creator, in parameter order.</summary>
+        /// <param name="memberNames">The member names.</param>
         public void SetMemberNames(params string[] memberNames)
         {
             _memberNames = memberNames
@@ -72,11 +88,15 @@ namespace SAIB.Cbor.Serialization.Converters.Mappings
                 .ToList();
         }
 
+        /// <summary>Sets the indexes of the members passed to the creator, in parameter order.</summary>
+        /// <param name="memberIndexes">The member indexes.</param>
         public void SetMemberIndexes(IReadOnlyCollection<int> memberIndexes)
         {
             _memberIndexes = memberIndexes.ToList();
         }
 
+        /// <summary>Sets the indexes of the members passed to the creator, in parameter order.</summary>
+        /// <param name="memberIndexes">The member indexes.</param>
         public void SetMemberIndexes(params int[] memberIndexes)
         {
             _memberIndexes = memberIndexes.ToList();

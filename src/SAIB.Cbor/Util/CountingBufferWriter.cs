@@ -8,6 +8,7 @@ namespace SAIB.Cbor.Util
     {
         private byte[] _buffer = Array.Empty<byte>();
 
+        /// <summary>The number of bytes written since the last reset.</summary>
         public long WrittenCount { get; private set; }
 
         /// <summary>Resets the count while retaining the scratch buffer's capacity.</summary>
@@ -16,6 +17,7 @@ namespace SAIB.Cbor.Util
             WrittenCount = 0;
         }
 
+        /// <inheritdoc />
         public void Advance(int count)
         {
             ArgumentOutOfRangeException.ThrowIfNegative(count);
@@ -24,12 +26,14 @@ namespace SAIB.Cbor.Util
             WrittenCount = checked(WrittenCount + count);
         }
 
+        /// <inheritdoc />
         public Memory<byte> GetMemory(int sizeHint = 0)
         {
             EnsureCapacity(sizeHint);
             return _buffer;
         }
 
+        /// <inheritdoc />
         public Span<byte> GetSpan(int sizeHint = 0)
         {
             EnsureCapacity(sizeHint);

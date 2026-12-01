@@ -14,10 +14,17 @@ using System.Threading.Tasks;
 
 namespace SAIB.Cbor
 {
+    /// <summary>Serializes and deserializes values to and from CBOR.</summary>
     [RequiresUnreferencedCode(TrimMessages.Mapping)]
     [RequiresDynamicCode(TrimMessages.MappingCode)]
     public static class Cbor
     {
+        /// <summary>Deserializes a value of type T from a stream.</summary>
+        /// <typeparam name="T">The type of the value to read.</typeparam>
+        /// <param name="stream">The stream to read the CBOR data from.</param>
+        /// <param name="options">The options to use, or null for <see cref="CborOptions.Default"/>.</param>
+        /// <param name="token">The token to cancel the read.</param>
+        /// <returns>The deserialized value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ValueTask<T> DeserializeAsync<T>(
             Stream stream,
@@ -53,6 +60,12 @@ namespace SAIB.Cbor
             }
         }
 
+        /// <summary>Deserializes a value of the given type from a stream.</summary>
+        /// <param name="objectType">The type of the value to read.</param>
+        /// <param name="stream">The stream to read the CBOR data from.</param>
+        /// <param name="options">The options to use, or null for <see cref="CborOptions.Default"/>.</param>
+        /// <param name="token">The token to cancel the read.</param>
+        /// <returns>The deserialized value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ValueTask<object?> DeserializeAsync(
             Type objectType,
@@ -89,6 +102,12 @@ namespace SAIB.Cbor
             }
         }
 
+        /// <summary>Reads a pipe reader to its end and deserializes a value of type T from the data.</summary>
+        /// <typeparam name="T">The type of the value to read.</typeparam>
+        /// <param name="reader">The pipe reader to read the CBOR data from.</param>
+        /// <param name="options">The options to use, or null for <see cref="CborOptions.Default"/>.</param>
+        /// <param name="token">The token to cancel the read.</param>
+        /// <returns>The deserialized value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ValueTask<T> DeserializeAsync<T>(
             PipeReader reader,
@@ -116,6 +135,12 @@ namespace SAIB.Cbor
             }
         }
 
+        /// <summary>Reads a pipe reader to its end and deserializes a value of the given type from the data.</summary>
+        /// <param name="objectType">The type of the value to read.</param>
+        /// <param name="reader">The pipe reader to read the CBOR data from.</param>
+        /// <param name="options">The options to use, or null for <see cref="CborOptions.Default"/>.</param>
+        /// <param name="token">The token to cancel the read.</param>
+        /// <returns>The deserialized value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ValueTask<object?> DeserializeAsync(
             Type objectType,
@@ -144,6 +169,12 @@ namespace SAIB.Cbor
             }
         }
 
+        /// <summary>Deserializes every value of type T in a stream.</summary>
+        /// <typeparam name="T">The type of the values to read.</typeparam>
+        /// <param name="stream">The stream to read the CBOR data from.</param>
+        /// <param name="options">The options to use, or null for <see cref="CborOptions.Default"/>.</param>
+        /// <param name="token">The token to cancel the read.</param>
+        /// <returns>The deserialized values, in the order they appear.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ValueTask<T[]> DeserializeMultipleAsync<T>(
             Stream stream,
@@ -186,6 +217,12 @@ namespace SAIB.Cbor
             }
         }
 
+        /// <summary>Deserializes every non-null value of the given type in a stream; null items are left out.</summary>
+        /// <param name="objectType">The type of the values to read.</param>
+        /// <param name="stream">The stream to read the CBOR data from.</param>
+        /// <param name="options">The options to use, or null for <see cref="CborOptions.Default"/>.</param>
+        /// <param name="token">The token to cancel the read.</param>
+        /// <returns>The deserialized values that are not null, in the order they appear.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ValueTask<object[]> DeserializeMultipleAsync(
             Type objectType,
@@ -229,6 +266,12 @@ namespace SAIB.Cbor
             }
         }
 
+        /// <summary>Reads a pipe reader to its end and deserializes every value of type T in the data.</summary>
+        /// <typeparam name="T">The type of the values to read.</typeparam>
+        /// <param name="reader">The pipe reader to read the CBOR data from.</param>
+        /// <param name="options">The options to use, or null for <see cref="CborOptions.Default"/>.</param>
+        /// <param name="token">The token to cancel the read.</param>
+        /// <returns>The deserialized values, in the order they appear.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ValueTask<T[]> DeserializeMultipleAsync<T>(
             PipeReader reader,
@@ -256,6 +299,12 @@ namespace SAIB.Cbor
             }
         }
 
+        /// <summary>Reads a pipe reader to its end and deserializes every non-null value of the given type in the data; null items are left out.</summary>
+        /// <param name="objectType">The type of the values to read.</param>
+        /// <param name="reader">The pipe reader to read the CBOR data from.</param>
+        /// <param name="options">The options to use, or null for <see cref="CborOptions.Default"/>.</param>
+        /// <param name="token">The token to cancel the read.</param>
+        /// <returns>The deserialized values that are not null, in the order they appear.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ValueTask<object[]> DeserializeMultipleAsync(
             Type objectType,
@@ -284,6 +333,11 @@ namespace SAIB.Cbor
             }
         }
 
+        /// <summary>Deserializes a value of type T from a buffer.</summary>
+        /// <typeparam name="T">The type of the value to read.</typeparam>
+        /// <param name="buffer">The CBOR data to read.</param>
+        /// <param name="options">The options to use, or null for <see cref="CborOptions.Default"/>.</param>
+        /// <returns>The deserialized value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static T Deserialize<T>(
             ReadOnlySpan<byte> buffer,
@@ -295,6 +349,11 @@ namespace SAIB.Cbor
             return converter.Read(ref reader);
         }
 
+        /// <summary>Deserializes a value of type T from a buffer sequence.</summary>
+        /// <typeparam name="T">The type of the value to read.</typeparam>
+        /// <param name="buffer">The CBOR data to read.</param>
+        /// <param name="options">The options to use, or null for <see cref="CborOptions.Default"/>.</param>
+        /// <returns>The deserialized value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static T Deserialize<T>(
             ReadOnlySequence<byte> buffer,
@@ -306,6 +365,11 @@ namespace SAIB.Cbor
             return converter.Read(ref reader);
         }
 
+        /// <summary>Deserializes a value of the given type from a buffer.</summary>
+        /// <param name="objectType">The type of the value to read.</param>
+        /// <param name="buffer">The CBOR data to read.</param>
+        /// <param name="options">The options to use, or null for <see cref="CborOptions.Default"/>.</param>
+        /// <returns>The deserialized value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static object? Deserialize(
             Type objectType,
@@ -318,6 +382,11 @@ namespace SAIB.Cbor
             return cborConverter.Read(ref reader);
         }
 
+        /// <summary>Deserializes a value of the given type from a buffer sequence.</summary>
+        /// <param name="objectType">The type of the value to read.</param>
+        /// <param name="buffer">The CBOR data to read.</param>
+        /// <param name="options">The options to use, or null for <see cref="CborOptions.Default"/>.</param>
+        /// <returns>The deserialized value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static object? Deserialize(
             Type objectType,
@@ -330,6 +399,11 @@ namespace SAIB.Cbor
             return cborConverter.Read(ref reader);
         }
 
+        /// <summary>Deserializes every value of type T in a buffer.</summary>
+        /// <typeparam name="T">The type of the values to read.</typeparam>
+        /// <param name="buffer">The CBOR data to read.</param>
+        /// <param name="options">The options to use, or null for <see cref="CborOptions.Default"/>.</param>
+        /// <returns>The deserialized values, in the order they appear.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static T[] DeserializeMultiple<T>(
             ReadOnlySpan<byte> buffer,
@@ -346,6 +420,11 @@ namespace SAIB.Cbor
             return list.ToArray();
         }
 
+        /// <summary>Deserializes every value of type T in a buffer sequence.</summary>
+        /// <typeparam name="T">The type of the values to read.</typeparam>
+        /// <param name="buffer">The CBOR data to read.</param>
+        /// <param name="options">The options to use, or null for <see cref="CborOptions.Default"/>.</param>
+        /// <returns>The deserialized values, in the order they appear.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static T[] DeserializeMultiple<T>(
             ReadOnlySequence<byte> buffer,
@@ -362,6 +441,11 @@ namespace SAIB.Cbor
             return list.ToArray();
         }
 
+        /// <summary>Deserializes every non-null value of the given type in a buffer; null items are left out.</summary>
+        /// <param name="objectType">The type of the values to read.</param>
+        /// <param name="buffer">The CBOR data to read.</param>
+        /// <param name="options">The options to use, or null for <see cref="CborOptions.Default"/>.</param>
+        /// <returns>The deserialized values that are not null, in the order they appear.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static object[] DeserializeMultiple(
             Type objectType,
@@ -384,6 +468,11 @@ namespace SAIB.Cbor
             return list.ToArray();
         }
 
+        /// <summary>Deserializes every non-null value of the given type in a buffer sequence; null items are left out.</summary>
+        /// <param name="objectType">The type of the values to read.</param>
+        /// <param name="buffer">The CBOR data to read.</param>
+        /// <param name="options">The options to use, or null for <see cref="CborOptions.Default"/>.</param>
+        /// <returns>The deserialized values that are not null, in the order they appear.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static object[] DeserializeMultiple(
             Type objectType,
@@ -420,6 +509,13 @@ namespace SAIB.Cbor
             return Deserialize<T>(buffer, options);
         }
 
+        /// <summary>Serializes a value of type T to a stream.</summary>
+        /// <typeparam name="T">The type of the value to write.</typeparam>
+        /// <param name="input">The value to write.</param>
+        /// <param name="stream">The stream to write the CBOR data to.</param>
+        /// <param name="options">The options to use, or null for <see cref="CborOptions.Default"/>.</param>
+        /// <param name="token">The token to cancel the write.</param>
+        /// <returns>A task that completes when the data has been written to the stream.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Task SerializeAsync<T>(
             T input,
@@ -432,6 +528,13 @@ namespace SAIB.Cbor
             return bufferWriter.CopyToAsync(stream, token);
         }
 
+        /// <summary>Serializes a value of the given type to a stream.</summary>
+        /// <param name="input">The value to write; a null value is written as CBOR null.</param>
+        /// <param name="inputType">The type used to look up the converter.</param>
+        /// <param name="stream">The stream to write the CBOR data to.</param>
+        /// <param name="options">The options to use, or null for <see cref="CborOptions.Default"/>.</param>
+        /// <param name="token">The token to cancel the write.</param>
+        /// <returns>A task that completes when the data has been written to the stream.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Task SerializeAsync(
             object? input,
@@ -445,6 +548,13 @@ namespace SAIB.Cbor
             return bufferWriter.CopyToAsync(stream, token);
         }
 
+        /// <summary>Serializes each item of an array of type T to a stream, one after the other.</summary>
+        /// <typeparam name="T">The type of the values to write.</typeparam>
+        /// <param name="input">The values to write.</param>
+        /// <param name="stream">The stream to write the CBOR data to.</param>
+        /// <param name="options">The options to use, or null for <see cref="CborOptions.Default"/>.</param>
+        /// <param name="token">The token to cancel the write.</param>
+        /// <returns>A task that completes when the data has been written to the stream.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Task SerializeMultipleAsync<T>(
             T[] input,
@@ -457,6 +567,13 @@ namespace SAIB.Cbor
             return bufferWriter.CopyToAsync(stream, token);
         }
 
+        /// <summary>Serializes each item of an array of the given type to a stream, one after the other.</summary>
+        /// <param name="input">The values to write.</param>
+        /// <param name="inputType">The type used to look up the converter.</param>
+        /// <param name="stream">The stream to write the CBOR data to.</param>
+        /// <param name="options">The options to use, or null for <see cref="CborOptions.Default"/>.</param>
+        /// <param name="token">The token to cancel the write.</param>
+        /// <returns>A task that completes when the data has been written to the stream.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Task SerializeMultipleAsync(
             object[] input,
@@ -469,6 +586,11 @@ namespace SAIB.Cbor
             SerializeMultiple(input, inputType, bufferWriter, options);
             return bufferWriter.CopyToAsync(stream, token);
         }
+        /// <summary>Serializes a value of type T to a buffer writer.</summary>
+        /// <typeparam name="T">The type of the value to write.</typeparam>
+        /// <param name="input">The value to write.</param>
+        /// <param name="buffer">The buffer writer to write the CBOR data to.</param>
+        /// <param name="options">The options to use, or null for <see cref="CborOptions.Default"/>.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Serialize<T>(
             T input,
@@ -481,6 +603,11 @@ namespace SAIB.Cbor
             converter.Write(ref writer, input);
         }
 
+        /// <summary>Serializes a value of the given type to a buffer writer.</summary>
+        /// <param name="input">The value to write; a null value is written as CBOR null.</param>
+        /// <param name="inputType">The type used to look up the converter.</param>
+        /// <param name="buffer">The buffer writer to write the CBOR data to.</param>
+        /// <param name="options">The options to use, or null for <see cref="CborOptions.Default"/>.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Serialize(
             object? input,
@@ -501,6 +628,11 @@ namespace SAIB.Cbor
             }
         }
 
+        /// <summary>Serializes each item of an array of type T to a buffer writer, one after the other.</summary>
+        /// <typeparam name="T">The type of the values to write.</typeparam>
+        /// <param name="input">The values to write.</param>
+        /// <param name="buffer">The buffer writer to write the CBOR data to.</param>
+        /// <param name="options">The options to use, or null for <see cref="CborOptions.Default"/>.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void SerializeMultiple<T>(
             T[] input,
@@ -517,6 +649,11 @@ namespace SAIB.Cbor
         }
 
 
+        /// <summary>Serializes each item of an array of the given type to a buffer writer, one after the other.</summary>
+        /// <param name="input">The values to write; a null array is written as CBOR null.</param>
+        /// <param name="inputType">The type used to look up the converter.</param>
+        /// <param name="buffer">The buffer writer to write the CBOR data to.</param>
+        /// <param name="options">The options to use, or null for <see cref="CborOptions.Default"/>.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void SerializeMultiple(
             object[] input,

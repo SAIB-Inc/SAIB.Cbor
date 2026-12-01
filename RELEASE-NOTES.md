@@ -49,4 +49,4 @@ The first release since 2.0.0. Versions 3.0.0 and 3.1.0 were never published; th
 - `CborReader.SkipDataItem(int maxDepth)`; `SkipDataItem()` is iterative and has no depth limit.
 - `CountingBufferWriter` counts encoded bytes in reusable scratch memory; `Reset` keeps its grown capacity.
 - `RawString` has `==` and `!=`.
-- The package holds the README, symbols (snupkg) and SourceLink.
+- The package holds the README and SourceLink; symbols ship as a .snupkg.

@@ -6,6 +6,8 @@ using System.Runtime.InteropServices;
 
 namespace SAIB.Cbor.Util
 {
+    /// <summary>A dictionary keyed by byte sequences, which stores each key as 8-byte segments.</summary>
+    /// <typeparam name="T">The type of the values.</typeparam>
     public class ByteBufferDictionary<T>
     {
         [DebuggerDisplay("value={value}")]
@@ -114,6 +116,9 @@ namespace SAIB.Cbor.Util
             next = new NodeCollection()
         };
 
+        /// <summary>Adds a value under a key, replacing the value already stored under it.</summary>
+        /// <param name="key">The key bytes.</param>
+        /// <param name="value">The value to store.</param>
         public void Add(ReadOnlySpan<byte> key, T value)
         {
             int len = key.Length;
@@ -143,6 +148,10 @@ namespace SAIB.Cbor.Util
             last.value = value;
         }
 
+        /// <summary>Looks up the value stored under a key.</summary>
+        /// <param name="key">The key bytes.</param>
+        /// <param name="value">The value stored under the key, or the default when there is none.</param>
+        /// <returns>True when the key is present.</returns>
         public bool TryGetValue(ReadOnlySpan<byte> key, [MaybeNullWhen(false)] out T value)
         {
             Node? node;

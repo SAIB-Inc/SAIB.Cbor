@@ -13,8 +13,10 @@ using System.Text;
 
 namespace SAIB.Cbor.Serialization.Converters.Mappings
 {
+    /// <summary>Maps a type from its attributes: its fields and properties that are not static or private (a property with a protected getter is skipped), any member that carries <see cref="SAIB.Cbor.Attributes.CborPropertyAttribute"/>, and its discriminator, naming convention, length mode, object format, creator constructor and serialization callbacks.</summary>
     public class DefaultObjectMappingConvention : IObjectMappingConvention
     {
+        /// <inheritdoc />
         [RequiresUnreferencedCode(TrimMessages.Mapping)]
         [RequiresDynamicCode(TrimMessages.MappingCode)]
         public void Apply<T>(SerializationRegistry registry, ObjectMapping<T> objectMapping)

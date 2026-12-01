@@ -6,6 +6,7 @@ using System.Linq;
 
 namespace SAIB.Cbor.ObjectModel
 {
+    /// <summary>A CBOR decimal number.</summary>
     [RequiresDynamicCode(TrimMessages.DynamicObject)]
     public class CborDecimal : CborValue, IComparable<CborDecimal>, IEquatable<CborDecimal>
     {
@@ -20,6 +21,7 @@ namespace SAIB.Cbor.ObjectModel
 
         private decimal _value;
 
+        /// <inheritdoc />
         public override CborValueType Type { get { return CborValueType.Decimal; } }
 
         private CborDecimal(decimal value)
@@ -27,16 +29,23 @@ namespace SAIB.Cbor.ObjectModel
             _value = value;
         }
 
+        /// <inheritdoc />
         public override T Value<T>()
         {
             return Primitive<decimal, T>.Converter(_value);
         }
 
+        /// <summary>Sets the value from a value of type T.</summary>
+        /// <typeparam name="T">The type of the new value.</typeparam>
+        /// <param name="value">The new value.</param>
         public void SetValue<T>(T value)
         {
             _value = Primitive<T, decimal>.Converter(value);
         }
 
+        /// <summary>Converts a decimal to a CBOR decimal.</summary>
+        /// <param name="value">The value to convert.</param>
+        /// <returns>The CBOR decimal for the value.</returns>
         public static implicit operator CborDecimal(decimal value)
         {
             int intValue = (int)value;
@@ -48,11 +57,13 @@ namespace SAIB.Cbor.ObjectModel
             return new CborDecimal(value);
         }
 
+        /// <inheritdoc />
         public override string ToString()
         {
             return _value.ToString(CultureInfo.InvariantCulture);
         }
 
+        /// <inheritdoc />
         public override int CompareTo(CborValue? other)
         {
             if (other == null)
@@ -68,6 +79,7 @@ namespace SAIB.Cbor.ObjectModel
             return CompareTypeTo(other);
         }
 
+        /// <inheritdoc />
         public int CompareTo(CborDecimal? other)
         {
             if (other == null)
@@ -78,11 +90,13 @@ namespace SAIB.Cbor.ObjectModel
             return _value.CompareTo(other._value);
         }
 
+        /// <inheritdoc />
         public bool Equals(CborDecimal? other)
         {
             return other != null && _value.Equals(other._value);
         }
 
+        /// <inheritdoc />
         public override bool Equals(object? obj)
         {
             if (obj == null || !(obj is CborDecimal value))
@@ -93,6 +107,7 @@ namespace SAIB.Cbor.ObjectModel
             return _value.Equals(value._value);
         }
 
+        /// <inheritdoc />
         public override int GetHashCode()
         {
             int hash = 17;

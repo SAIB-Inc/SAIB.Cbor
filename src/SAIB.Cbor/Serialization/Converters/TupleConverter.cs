@@ -1,11 +1,16 @@
 namespace SAIB.Cbor.Serialization.Converters
 {
+    /// <summary>Converts a tuple of 2 items to and from a CBOR array of 2 items.</summary>
+    /// <typeparam name="T1">The type of the first item.</typeparam>
+    /// <typeparam name="T2">The type of the second item.</typeparam>
     public class Tuple2Converter<T1, T2> : CborConverterBase<(T1, T2)>
     {
         private readonly CborOptions _options;
         private readonly ICborConverter<T1> _item1Converter;
         private readonly ICborConverter<T2> _item2Converter;
 
+        /// <summary>Creates the converter.</summary>
+        /// <param name="options">The options in use.</param>
         public Tuple2Converter(CborOptions options)
         {
             _options = options;
@@ -13,6 +18,7 @@ namespace SAIB.Cbor.Serialization.Converters
             _item2Converter = options.Registry.ConverterRegistry.Lookup<T2>();
         }
 
+        /// <inheritdoc />
         public override (T1, T2) Read(ref CborReader reader)
         {
             int size = reader.ReadSize();
@@ -37,6 +43,7 @@ namespace SAIB.Cbor.Serialization.Converters
             return (item1, item2);
         }
 
+        /// <inheritdoc />
         public override void Write(ref CborWriter writer, (T1, T2) value, LengthMode lengthMode)
         {
             lengthMode = lengthMode != LengthMode.Default ? lengthMode : _options.ArrayLengthMode;
@@ -49,6 +56,10 @@ namespace SAIB.Cbor.Serialization.Converters
         }
     }
 
+    /// <summary>Converts a tuple of 3 items to and from a CBOR array of 3 items.</summary>
+    /// <typeparam name="T1">The type of the first item.</typeparam>
+    /// <typeparam name="T2">The type of the second item.</typeparam>
+    /// <typeparam name="T3">The type of the third item.</typeparam>
     public class Tuple3Converter<T1, T2, T3> : CborConverterBase<(T1, T2, T3)>
     {
         private readonly CborOptions _options;
@@ -56,6 +67,8 @@ namespace SAIB.Cbor.Serialization.Converters
         private readonly ICborConverter<T2> _item2Converter;
         private readonly ICborConverter<T3> _item3Converter;
 
+        /// <summary>Creates the converter.</summary>
+        /// <param name="options">The options in use.</param>
         public Tuple3Converter(CborOptions options)
         {
             _options = options;
@@ -64,6 +77,7 @@ namespace SAIB.Cbor.Serialization.Converters
             _item3Converter = options.Registry.ConverterRegistry.Lookup<T3>();
         }
 
+        /// <inheritdoc />
         public override (T1, T2, T3) Read(ref CborReader reader)
         {
             int size = reader.ReadSize();
@@ -94,6 +108,7 @@ namespace SAIB.Cbor.Serialization.Converters
             return (item1, item2, item3);
         }
 
+        /// <inheritdoc />
         public override void Write(ref CborWriter writer, (T1, T2, T3) value, LengthMode lengthMode)
         {
             lengthMode = lengthMode != LengthMode.Default ? lengthMode : _options.ArrayLengthMode;
@@ -107,6 +122,11 @@ namespace SAIB.Cbor.Serialization.Converters
         }
     }
 
+    /// <summary>Converts a tuple of 4 items to and from a CBOR array of 4 items.</summary>
+    /// <typeparam name="T1">The type of the first item.</typeparam>
+    /// <typeparam name="T2">The type of the second item.</typeparam>
+    /// <typeparam name="T3">The type of the third item.</typeparam>
+    /// <typeparam name="T4">The type of the fourth item.</typeparam>
     public class Tuple4Converter<T1, T2, T3, T4> : CborConverterBase<(T1, T2, T3, T4)>
     {
         private readonly CborOptions _options;
@@ -115,6 +135,8 @@ namespace SAIB.Cbor.Serialization.Converters
         private readonly ICborConverter<T3> _item3Converter;
         private readonly ICborConverter<T4> _item4Converter;
 
+        /// <summary>Creates the converter.</summary>
+        /// <param name="options">The options in use.</param>
         public Tuple4Converter(CborOptions options)
         {
             _options = options;
@@ -124,6 +146,7 @@ namespace SAIB.Cbor.Serialization.Converters
             _item4Converter = options.Registry.ConverterRegistry.Lookup<T4>();
         }
 
+        /// <inheritdoc />
         public override (T1, T2, T3, T4) Read(ref CborReader reader)
         {
             int size = reader.ReadSize();
@@ -160,6 +183,7 @@ namespace SAIB.Cbor.Serialization.Converters
             return (item1, item2, item3, item4);
         }
 
+        /// <inheritdoc />
         public override void Write(ref CborWriter writer, (T1, T2, T3, T4) value, LengthMode lengthMode)
         {
             lengthMode = lengthMode != LengthMode.Default ? lengthMode : _options.ArrayLengthMode;
@@ -174,6 +198,12 @@ namespace SAIB.Cbor.Serialization.Converters
         }
     }
 
+    /// <summary>Converts a tuple of 5 items to and from a CBOR array of 5 items.</summary>
+    /// <typeparam name="T1">The type of the first item.</typeparam>
+    /// <typeparam name="T2">The type of the second item.</typeparam>
+    /// <typeparam name="T3">The type of the third item.</typeparam>
+    /// <typeparam name="T4">The type of the fourth item.</typeparam>
+    /// <typeparam name="T5">The type of the fifth item.</typeparam>
     public class Tuple5Converter<T1, T2, T3, T4, T5> : CborConverterBase<(T1, T2, T3, T4, T5)>
     {
         private readonly CborOptions _options;
@@ -183,6 +213,8 @@ namespace SAIB.Cbor.Serialization.Converters
         private readonly ICborConverter<T4> _item4Converter;
         private readonly ICborConverter<T5> _item5Converter;
 
+        /// <summary>Creates the converter.</summary>
+        /// <param name="options">The options in use.</param>
         public Tuple5Converter(CborOptions options)
         {
             _options = options;
@@ -193,6 +225,7 @@ namespace SAIB.Cbor.Serialization.Converters
             _item5Converter = options.Registry.ConverterRegistry.Lookup<T5>();
         }
 
+        /// <inheritdoc />
         public override (T1, T2, T3, T4, T5) Read(ref CborReader reader)
         {
             int size = reader.ReadSize();
@@ -235,6 +268,7 @@ namespace SAIB.Cbor.Serialization.Converters
             return (item1, item2, item3, item4, item5);
         }
 
+        /// <inheritdoc />
         public override void Write(ref CborWriter writer, (T1, T2, T3, T4, T5) value, LengthMode lengthMode)
         {
             lengthMode = lengthMode != LengthMode.Default ? lengthMode : _options.ArrayLengthMode;
@@ -250,6 +284,13 @@ namespace SAIB.Cbor.Serialization.Converters
         }
     }
 
+    /// <summary>Converts a tuple of 6 items to and from a CBOR array of 6 items.</summary>
+    /// <typeparam name="T1">The type of the first item.</typeparam>
+    /// <typeparam name="T2">The type of the second item.</typeparam>
+    /// <typeparam name="T3">The type of the third item.</typeparam>
+    /// <typeparam name="T4">The type of the fourth item.</typeparam>
+    /// <typeparam name="T5">The type of the fifth item.</typeparam>
+    /// <typeparam name="T6">The type of the sixth item.</typeparam>
     public class Tuple6Converter<T1, T2, T3, T4, T5, T6> : CborConverterBase<(T1, T2, T3, T4, T5, T6)>
     {
         private readonly CborOptions _options;
@@ -260,6 +301,8 @@ namespace SAIB.Cbor.Serialization.Converters
         private readonly ICborConverter<T5> _item5Converter;
         private readonly ICborConverter<T6> _item6Converter;
 
+        /// <summary>Creates the converter.</summary>
+        /// <param name="options">The options in use.</param>
         public Tuple6Converter(CborOptions options)
         {
             _options = options;
@@ -271,6 +314,7 @@ namespace SAIB.Cbor.Serialization.Converters
             _item6Converter = options.Registry.ConverterRegistry.Lookup<T6>();
         }
 
+        /// <inheritdoc />
         public override (T1, T2, T3, T4, T5, T6) Read(ref CborReader reader)
         {
             int size = reader.ReadSize();
@@ -319,6 +363,7 @@ namespace SAIB.Cbor.Serialization.Converters
             return (item1, item2, item3, item4, item5, item6);
         }
 
+        /// <inheritdoc />
         public override void Write(ref CborWriter writer, (T1, T2, T3, T4, T5, T6) value, LengthMode lengthMode)
         {
             lengthMode = lengthMode != LengthMode.Default ? lengthMode : _options.ArrayLengthMode;
@@ -335,6 +380,14 @@ namespace SAIB.Cbor.Serialization.Converters
         }
     }
 
+    /// <summary>Converts a tuple of 7 items to and from a CBOR array of 7 items.</summary>
+    /// <typeparam name="T1">The type of the first item.</typeparam>
+    /// <typeparam name="T2">The type of the second item.</typeparam>
+    /// <typeparam name="T3">The type of the third item.</typeparam>
+    /// <typeparam name="T4">The type of the fourth item.</typeparam>
+    /// <typeparam name="T5">The type of the fifth item.</typeparam>
+    /// <typeparam name="T6">The type of the sixth item.</typeparam>
+    /// <typeparam name="T7">The type of the seventh item.</typeparam>
     public class Tuple7Converter<T1, T2, T3, T4, T5, T6, T7> : CborConverterBase<(T1, T2, T3, T4, T5, T6, T7)>
     {
         private readonly CborOptions _options;
@@ -346,6 +399,8 @@ namespace SAIB.Cbor.Serialization.Converters
         private readonly ICborConverter<T6> _item6Converter;
         private readonly ICborConverter<T7> _item7Converter;
 
+        /// <summary>Creates the converter.</summary>
+        /// <param name="options">The options in use.</param>
         public Tuple7Converter(CborOptions options)
         {
             _options = options;
@@ -358,6 +413,7 @@ namespace SAIB.Cbor.Serialization.Converters
             _item7Converter = options.Registry.ConverterRegistry.Lookup<T7>();
         }
 
+        /// <inheritdoc />
         public override (T1, T2, T3, T4, T5, T6, T7) Read(ref CborReader reader)
         {
             int size = reader.ReadSize();
@@ -412,6 +468,7 @@ namespace SAIB.Cbor.Serialization.Converters
             return (item1, item2, item3, item4, item5, item6, item7);
         }
 
+        /// <inheritdoc />
         public override void Write(ref CborWriter writer, (T1, T2, T3, T4, T5, T6, T7) value, LengthMode lengthMode)
         {
             lengthMode = lengthMode != LengthMode.Default ? lengthMode : _options.ArrayLengthMode;
@@ -429,6 +486,15 @@ namespace SAIB.Cbor.Serialization.Converters
         }
     }
 
+    /// <summary>Converts a tuple of 8 items to and from a CBOR array of 8 items.</summary>
+    /// <typeparam name="T1">The type of the first item.</typeparam>
+    /// <typeparam name="T2">The type of the second item.</typeparam>
+    /// <typeparam name="T3">The type of the third item.</typeparam>
+    /// <typeparam name="T4">The type of the fourth item.</typeparam>
+    /// <typeparam name="T5">The type of the fifth item.</typeparam>
+    /// <typeparam name="T6">The type of the sixth item.</typeparam>
+    /// <typeparam name="T7">The type of the seventh item.</typeparam>
+    /// <typeparam name="T8">The type of the eighth item.</typeparam>
     public class Tuple8Converter<T1, T2, T3, T4, T5, T6, T7, T8> : CborConverterBase<(T1, T2, T3, T4, T5, T6, T7, T8)>
     {
         private readonly CborOptions _options;
@@ -441,6 +507,8 @@ namespace SAIB.Cbor.Serialization.Converters
         private readonly ICborConverter<T7> _item7Converter;
         private readonly ICborConverter<T8> _item8Converter;
 
+        /// <summary>Creates the converter.</summary>
+        /// <param name="options">The options in use.</param>
         public Tuple8Converter(CborOptions options)
         {
             _options = options;
@@ -453,6 +521,7 @@ namespace SAIB.Cbor.Serialization.Converters
             _item7Converter = options.Registry.ConverterRegistry.Lookup<T7>();
             _item8Converter = options.Registry.ConverterRegistry.Lookup<T8>();
         }
+        /// <inheritdoc />
         public override (T1, T2, T3, T4, T5, T6, T7, T8) Read(ref CborReader reader)
         {
             int size = reader.ReadSize();
@@ -514,6 +583,7 @@ namespace SAIB.Cbor.Serialization.Converters
             return (item1, item2, item3, item4, item5, item6, item7, item8);
         }
 
+        /// <inheritdoc />
         public override void Write(ref CborWriter writer, (T1, T2, T3, T4, T5, T6, T7, T8) value, LengthMode lengthMode)
         {
             lengthMode = lengthMode != LengthMode.Default ? lengthMode : _options.ArrayLengthMode;
