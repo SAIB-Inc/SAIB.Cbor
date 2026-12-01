@@ -4,10 +4,12 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace SAIB.Cbor.Serialization.Converters.Providers
 {
+    /// <summary>Provides converters for enums and the built-in primitive types.</summary>
     [RequiresUnreferencedCode(TrimMessages.Mapping)]
     [RequiresDynamicCode(TrimMessages.MappingCode)]
     public class PrimitiveConverterProvider : CborConverterProviderBase
     {
+        /// <inheritdoc />
         public override ICborConverter? GetConverter(Type type, CborOptions options)
         {
             if (type.IsEnum)

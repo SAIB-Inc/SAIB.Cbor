@@ -10,67 +10,114 @@ using System.Text.Unicode;
 
 namespace SAIB.Cbor.Serialization
 {
+    /// <summary>The kind of the data item at the reader's position.</summary>
     public enum CborDataItemType
     {
+        /// <summary>A boolean.</summary>
         Boolean,
+        /// <summary>A null or an undefined.</summary>
         Null,
+        /// <summary>A signed integer.</summary>
         Signed,
+        /// <summary>An unsigned integer.</summary>
         Unsigned,
+        /// <summary>A single-precision floating-point number.</summary>
         Single,
+        /// <summary>A double-precision floating-point number.</summary>
         Double,
+        /// <summary>A text string.</summary>
         String,
+        /// <summary>A byte string.</summary>
         ByteString,
+        /// <summary>An array.</summary>
         Array,
+        /// <summary>A map.</summary>
         Map,
+        /// <summary>A break marker that ends an indefinite-length array or map.</summary>
         Break,
 
+        /// <summary>A decimal number.</summary>
         Decimal
     }
 
+    /// <summary>Receives the parts of a map while it is read.</summary>
+    /// <typeparam name="TC">The type of the context passed along.</typeparam>
     public interface ICborMapReader<TC>
     {
+        /// <summary>Called once when the map starts.</summary>
+        /// <param name="size">The number of items in the map, or -1 when the length is indefinite.</param>
+        /// <param name="context">The context passed along.</param>
         void ReadBeginMap(int size, ref TC context);
+        /// <summary>Called for each item of the map; the implementation reads the key and the value.</summary>
+        /// <param name="reader">The reader positioned at the item.</param>
+        /// <param name="context">The context passed along.</param>
         void ReadMapItem(ref CborReader reader, ref TC context);
     }
 
+    /// <summary>Receives the parts of an array while it is read.</summary>
+    /// <typeparam name="TC">The type of the context passed along.</typeparam>
     public interface ICborArrayReader<TC>
     {
+        /// <summary>Called once when the array starts.</summary>
+        /// <param name="size">The number of items in the array, or -1 when the length is indefinite.</param>
+        /// <param name="context">The context passed along.</param>
         void ReadBeginArray(int size, ref TC context);
+        /// <summary>Called for each item of the array; the implementation reads the item.</summary>
+        /// <param name="reader">The reader positioned at the item.</param>
+        /// <param name="context">The context passed along.</param>
         void ReadArrayItem(ref CborReader reader, ref TC context);
     }
 
+    /// <summary>The state of a <see cref="CborReader"/>.</summary>
     public enum CborReaderState
     {
+        /// <summary>No data item has been started.</summary>
         Start,
+        /// <summary>The header byte of a data item has been read.</summary>
         Header,
+        /// <summary>The data of a data item is being read.</summary>
         Data
     }
 
+    /// <summary>The header of a data item: its major type and its additional information.</summary>
     [StructLayout(LayoutKind.Explicit, Size = 2)]
     public struct CborReaderHeader
     {
+        /// <summary>The major type of the data item.</summary>
         [FieldOffset(0)]
         public CborMajorType MajorType;
 
+        /// <summary>The additional information of the header, such as a length or a small value.</summary>
         [FieldOffset(1)]
         public byte AdditionalValue;
 
+        /// <summary>The additional information of the header read as a primitive kind; it overlaps <see cref="AdditionalValue"/>.</summary>
         [FieldOffset(1)]
         public CborPrimitive Primitive;
     }
 
+    /// <summary>A saved position of a <see cref="CborReader"/> that it can return to.</summary>
     public ref struct CborReaderBookmark
     {
+        /// <summary>The buffer being read, when the reader works on a span.</summary>
         public ReadOnlySpan<byte> buffer;
+        /// <summary>The buffer being read, when the reader works on a sequence.</summary>
         public ReadOnlySequence<byte>? sequence;
+        /// <summary>The offset of the next byte to read.</summary>
         public int currentPos;
+        /// <summary>The length of the buffer.</summary>
         public int length;
+        /// <summary>The sequence reader state, when the reader works on a sequence.</summary>
         public SequenceReader<byte> sequenceReader;
+        /// <summary>The state of the reader.</summary>
         public CborReaderState state;
+        /// <summary>The header of the data item being read.</summary>
         public CborReaderHeader header;
+        /// <summary>The number of items left in the current array or map.</summary>
         public int remainingItemCount;
     }
 
+    /// <summary>Reads CBOR data items from a buffer, from a span or from a sequence.</summary>
     public ref struct CborReader
     {
         private const int CHUNK_SIZE = 1024;
@@ -88,12 +135,16 @@ namespace SAIB.Cbor.Serialization
         private int _remainingItemCount;
         private byte[]? _scratchBuffer;
 
+        /// <summary>True when there are bytes left to read.</summary>
         public bool DataAvailable => _currentPos < _length;
 
+        /// <summary>The bytes that are left to read; it is only available when the reader works on a span.</summary>
         public ReadOnlySpan<byte> Buffer => _sequence.HasValue
             ? throw new InvalidOperationException("Buffer is not available when reader is operating on a sequence buffer")
             : _buffer.Slice(_currentPos);
 
+        /// <summary>Creates a reader over a span.</summary>
+        /// <param name="buffer">The CBOR data to read.</param>
         public CborReader(ReadOnlySpan<byte> buffer)
         {
             _buffer = buffer;
@@ -107,6 +158,8 @@ namespace SAIB.Cbor.Serialization
             _scratchBuffer = null;
         }
 
+        /// <summary>Creates a reader over a sequence.</summary>
+        /// <param name="buffer">The CBOR data to read.</param>
         public CborReader(ReadOnlySequence<byte> buffer)
         {
             _buffer = ReadOnlySpan<byte>.Empty;
@@ -120,6 +173,9 @@ namespace SAIB.Cbor.Serialization
             _scratchBuffer = null;
         }
 
+        /// <summary>Reads a semantic tag when the next data item has one.</summary>
+        /// <param name="semanticTag">The tag number, or 0 when there is none.</param>
+        /// <returns>True when a tag was read.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryReadSemanticTag(out ulong semanticTag)
         {
@@ -134,6 +190,8 @@ namespace SAIB.Cbor.Serialization
             return false;
         }
 
+        /// <summary>Gets the kind of the next data item, after any semantic tag, without consuming it.</summary>
+        /// <returns>The kind of the data item.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public CborDataItemType GetCurrentDataItemType()
         {
@@ -207,6 +265,8 @@ namespace SAIB.Cbor.Serialization
             reader.SkipDataItem(maxDepth: 1);
         }
 
+        /// <summary>Saves the position of the reader.</summary>
+        /// <returns>The saved position.</returns>
         public CborReaderBookmark GetBookmark()
         {
             CborReaderBookmark bookmark;
@@ -223,6 +283,8 @@ namespace SAIB.Cbor.Serialization
             return bookmark;
         }
 
+        /// <summary>Returns to a position saved with <see cref="GetBookmark"/>.</summary>
+        /// <param name="bookmark">The saved position.</param>
         public void ReturnToBookmark(CborReaderBookmark bookmark)
         {
             _buffer = bookmark.buffer;
@@ -235,6 +297,7 @@ namespace SAIB.Cbor.Serialization
             _remainingItemCount = bookmark.remainingItemCount;
         }
 
+        /// <summary>Reads the start of an array, after any semantic tag.</summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void ReadBeginArray()
         {
@@ -242,6 +305,7 @@ namespace SAIB.Cbor.Serialization
             Expect(CborMajorType.Array);
         }
 
+        /// <summary>Reads the start of a map, after any semantic tag.</summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void ReadBeginMap()
         {
@@ -249,6 +313,8 @@ namespace SAIB.Cbor.Serialization
             Expect(CborMajorType.Map);
         }
 
+        /// <summary>Reads a null, after any semantic tag, when the next data item is one.</summary>
+        /// <returns>True when a null was read; false when the next data item is not null.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool ReadNull()
         {
@@ -256,6 +322,8 @@ namespace SAIB.Cbor.Serialization
             return Accept(CborPrimitive.Null);
         }
 
+        /// <summary>Reads a boolean, after any semantic tag.</summary>
+        /// <returns>The boolean value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool ReadBoolean()
         {
@@ -269,6 +337,8 @@ namespace SAIB.Cbor.Serialization
             return false;
         }
 
+        /// <summary>Reads an unsigned 64-bit integer, after any semantic tag.</summary>
+        /// <returns>The value read.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ulong ReadUInt64()
         {
@@ -276,6 +346,8 @@ namespace SAIB.Cbor.Serialization
             return ReadUnsigned(ulong.MaxValue);
         }
 
+        /// <summary>Reads a signed 64-bit integer, after any semantic tag.</summary>
+        /// <returns>The value read.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public long ReadInt64()
         {
@@ -283,6 +355,8 @@ namespace SAIB.Cbor.Serialization
             return ReadSigned(long.MaxValue);
         }
 
+        /// <summary>Reads an unsigned 32-bit integer, after any semantic tag.</summary>
+        /// <returns>The value read.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public uint ReadUInt32()
         {
@@ -290,6 +364,8 @@ namespace SAIB.Cbor.Serialization
             return (uint)ReadUnsigned(uint.MaxValue);
         }
 
+        /// <summary>Reads a signed 32-bit integer, after any semantic tag.</summary>
+        /// <returns>The value read.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int ReadInt32()
         {
@@ -297,6 +373,8 @@ namespace SAIB.Cbor.Serialization
             return (int)ReadSigned(int.MaxValue);
         }
 
+        /// <summary>Reads an unsigned 16-bit integer, after any semantic tag.</summary>
+        /// <returns>The value read.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ushort ReadUInt16()
         {
@@ -304,6 +382,8 @@ namespace SAIB.Cbor.Serialization
             return (ushort)ReadUnsigned(ushort.MaxValue);
         }
 
+        /// <summary>Reads a signed 16-bit integer, after any semantic tag.</summary>
+        /// <returns>The value read.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public short ReadInt16()
         {
@@ -311,6 +391,8 @@ namespace SAIB.Cbor.Serialization
             return (short)ReadSigned(short.MaxValue);
         }
 
+        /// <summary>Reads an unsigned 8-bit integer, after any semantic tag.</summary>
+        /// <returns>The value read.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public byte ReadByte()
         {
@@ -318,6 +400,8 @@ namespace SAIB.Cbor.Serialization
             return (byte)ReadUnsigned(byte.MaxValue);
         }
 
+        /// <summary>Reads a signed 8-bit integer, after any semantic tag.</summary>
+        /// <returns>The value read.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public sbyte ReadSByte()
         {
@@ -325,6 +409,8 @@ namespace SAIB.Cbor.Serialization
             return (sbyte)ReadSigned(sbyte.MaxValue);
         }
 
+        /// <summary>Reads a text string.</summary>
+        /// <returns>The decoded text, or null when the next data item is a null.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public string? ReadString()
         {
@@ -337,6 +423,8 @@ namespace SAIB.Cbor.Serialization
             return Encoding.UTF8.GetString(ReadSizeAndBytes(allowScratchBuffer: true));
         }
 
+        /// <summary>Reads a text string that holds a single character.</summary>
+        /// <returns>The character read.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public char ReadChar()
         {
@@ -359,6 +447,8 @@ namespace SAIB.Cbor.Serialization
             return result;
         }
 
+        /// <summary>Reads a text string as its raw UTF-8 bytes.</summary>
+        /// <returns>The bytes of the text, or an empty span when the next data item is a null.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ReadOnlySpan<byte> ReadRawString()
         {
@@ -371,6 +461,8 @@ namespace SAIB.Cbor.Serialization
             return ReadSizeAndBytes(allowScratchBuffer: false);
         }
 
+        /// <summary>Reads a byte string, after any semantic tag.</summary>
+        /// <returns>The bytes of the byte string.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ReadOnlySpan<byte> ReadByteString()
         {
@@ -397,6 +489,8 @@ namespace SAIB.Cbor.Serialization
             return ReadBytes(size, allowScratchBuffer: false).ToArray();
         }
 
+        /// <summary>Reads a byte string, after any semantic tag, as a sequence.</summary>
+        /// <returns>The bytes of the byte string.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ReadOnlySequence<byte> ReadByteStringSequence()
         {
@@ -405,6 +499,8 @@ namespace SAIB.Cbor.Serialization
             return ReadSizeAndSequence();
         }
 
+        /// <summary>Reads a half-precision number, after any semantic tag; integers and numeric text are converted.</summary>
+        /// <returns>The value read.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Half ReadHalf()
         {
@@ -452,6 +548,8 @@ namespace SAIB.Cbor.Serialization
             }
         }
 
+        /// <summary>Reads a single-precision number, after any semantic tag; integers and numeric text are converted.</summary>
+        /// <returns>The value read.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public float ReadSingle()
         {
@@ -499,6 +597,8 @@ namespace SAIB.Cbor.Serialization
             }
         }
 
+        /// <summary>Reads a double-precision number, after any semantic tag; integers and numeric text are converted.</summary>
+        /// <returns>The value read.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public double ReadDouble()
         {
@@ -546,6 +646,8 @@ namespace SAIB.Cbor.Serialization
             }
         }
 
+        /// <summary>Reads a decimal number, after any semantic tag; integers, floating-point numbers and numeric text are converted.</summary>
+        /// <returns>The value read.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public decimal ReadDecimal()
         {
@@ -596,6 +698,8 @@ namespace SAIB.Cbor.Serialization
             }
         }
 
+        /// <summary>Reads the length of a string, array or map.</summary>
+        /// <returns>The length, or -1 when the length is indefinite.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int ReadSize()
         {
@@ -608,6 +712,10 @@ namespace SAIB.Cbor.Serialization
             return (int)ReadInteger(int.MaxValue);
         }
 
+        /// <summary>Reads a whole map and passes its parts to a map reader.</summary>
+        /// <typeparam name="TC">The type of the context passed along.</typeparam>
+        /// <param name="mapReader">The object that receives the map.</param>
+        /// <param name="context">The context passed along.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void ReadMap<TC>(ICborMapReader<TC> mapReader, ref TC context)
         {
@@ -627,11 +735,16 @@ namespace SAIB.Cbor.Serialization
             _remainingItemCount = previousRemainingItemCount;
         }
 
+        /// <summary>Tells whether the current map has another item.</summary>
+        /// <returns>True when another item can be read.</returns>
         public bool MoveNextMapItem()
         {
             return MoveNextMapItem(ref _remainingItemCount);
         }
 
+        /// <summary>Tells whether a map has another item, counting down the items left.</summary>
+        /// <param name="remainingItemCount">The number of items left; it is decreased when an item is available.</param>
+        /// <returns>True when another item can be read.</returns>
         public bool MoveNextMapItem(ref int remainingItemCount)
         {
             if (remainingItemCount == 0 || remainingItemCount < 0 && GetCurrentDataItemType() == CborDataItemType.Break)
@@ -643,6 +756,10 @@ namespace SAIB.Cbor.Serialization
             return true;
         }
 
+        /// <summary>Reads a whole array and passes its parts to an array reader.</summary>
+        /// <typeparam name="TC">The type of the context passed along.</typeparam>
+        /// <param name="arrayReader">The object that receives the array.</param>
+        /// <param name="context">The context passed along.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void ReadArray<TC>(ICborArrayReader<TC> arrayReader, ref TC context)
         {
@@ -933,6 +1050,9 @@ namespace SAIB.Cbor.Serialization
             }
         }
 
+        /// <summary>Skips the next data item and returns its encoded bytes.</summary>
+        /// <param name="advance">True to move past the item; false to leave the reader where it was.</param>
+        /// <returns>The bytes of the data item.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ReadOnlySpan<byte> ReadDataItem(bool advance = true)
         {
@@ -1053,7 +1173,7 @@ namespace SAIB.Cbor.Serialization
 
         /// <summary>Skips one data item without a default nesting limit.</summary>
         /// <remarks>
-        /// Use <see cref="SkipDataItem(int)"/> to impose a limit. Compared with 3.0.0,
+        /// Use <see cref="SkipDataItem(int)"/> to impose a limit. Compared with 2.0.0,
         /// malformed breaks and reserved primitive headers 0xFD/0xFE are rejected;
         /// nested tags, simple-value payloads and indefinite text strings are skipped correctly.
         /// </remarks>
@@ -1277,6 +1397,9 @@ namespace SAIB.Cbor.Serialization
             }
         }
 
+        /// <summary>Creates an exception that carries the current offset of the reader.</summary>
+        /// <param name="message">The error message.</param>
+        /// <returns>The new exception.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public CborException BuildException(string message) => BuildException(message, _currentPos);
 

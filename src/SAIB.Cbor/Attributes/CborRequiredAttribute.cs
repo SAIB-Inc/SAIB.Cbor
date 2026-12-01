@@ -31,8 +31,11 @@ namespace SAIB.Cbor.Attributes
     [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
     public class CborRequiredAttribute : Attribute
     {
+        /// <summary>The requirement policy of the member.</summary>
         public RequirementPolicy Policy { get; set; }
 
+        /// <summary>Creates the attribute with a requirement policy.</summary>
+        /// <param name="policy">The requirement policy; the default is <see cref="RequirementPolicy.Always"/>.</param>
         public CborRequiredAttribute(RequirementPolicy policy = RequirementPolicy.Always)
         {
             Policy = policy;

@@ -3,11 +3,13 @@ using System.Collections.Concurrent;
 using System.Linq;
 namespace SAIB.Cbor.Serialization.Converters.Mappings
 {
+    /// <summary>Finds the object mapping convention of a type, asking the registered providers.</summary>
     public class ObjectMappingConventionRegistry
     {
         private readonly ConcurrentDictionary<Type, IObjectMappingConvention> _conventions = new ConcurrentDictionary<Type, IObjectMappingConvention>();
         private readonly ConcurrentStack<IObjectMappingConventionProvider> _providers = new ConcurrentStack<IObjectMappingConventionProvider>();
 
+        /// <summary>Creates the registry with the default providers.</summary>
         public ObjectMappingConventionRegistry()
         {
             // order matters. It's in reverse order of how they'll get consumed

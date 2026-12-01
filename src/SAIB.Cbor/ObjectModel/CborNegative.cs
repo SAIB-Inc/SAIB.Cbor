@@ -5,6 +5,7 @@ using System.Linq;
 
 namespace SAIB.Cbor.ObjectModel
 {
+    /// <summary>A CBOR negative integer.</summary>
     [RequiresDynamicCode(TrimMessages.DynamicObject)]
     public class CborNegative : CborValue, IComparable<CborNegative>, IEquatable<CborNegative>
     {
@@ -19,6 +20,7 @@ namespace SAIB.Cbor.ObjectModel
 
         private long _value;
 
+        /// <inheritdoc />
         public override CborValueType Type => CborValueType.Negative;
 
         private CborNegative(long value)
@@ -28,16 +30,23 @@ namespace SAIB.Cbor.ObjectModel
             _value = value;
         }
 
+        /// <inheritdoc />
         public override T Value<T>()
         {
             return Primitive<long, T>.Converter(_value);
         }
 
+        /// <summary>Sets the value from a value of type T.</summary>
+        /// <typeparam name="T">The type of the new value.</typeparam>
+        /// <param name="value">The new value.</param>
         public void SetValue<T>(T value)
         {
             _value = Primitive<T, long>.Converter(value);
         }
 
+        /// <summary>Converts a negative integer to a CBOR negative integer.</summary>
+        /// <param name="value">The value to convert.</param>
+        /// <returns>The CBOR negative integer for the value.</returns>
         public static implicit operator CborNegative(long value)
         {
             if (value >= MinPreCreatedValue && value <= MaxPreCreatedValue)
@@ -48,11 +57,13 @@ namespace SAIB.Cbor.ObjectModel
             return new CborNegative(value);
         }
 
+        /// <inheritdoc />
         public override string ToString()
         {
             return _value.ToString(CultureInfo.InvariantCulture);
         }
 
+        /// <inheritdoc />
         public override int CompareTo(CborValue? other)
         {
             if (other == null)
@@ -68,6 +79,7 @@ namespace SAIB.Cbor.ObjectModel
             return CompareTypeTo(other);
         }
 
+        /// <inheritdoc />
         public int CompareTo(CborNegative? other)
         {
             if (other == null)
@@ -78,11 +90,13 @@ namespace SAIB.Cbor.ObjectModel
             return _value.CompareTo(other._value);
         }
 
+        /// <inheritdoc />
         public bool Equals(CborNegative? other)
         {
             return other != null && _value == other._value;
         }
 
+        /// <inheritdoc />
         public override bool Equals(object? obj)
         {
             if (obj == null || !(obj is CborNegative value))
@@ -93,6 +107,7 @@ namespace SAIB.Cbor.ObjectModel
             return _value == value._value;
         }
 
+        /// <inheritdoc />
         public override int GetHashCode()
         {
             int hash = 17;

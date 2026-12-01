@@ -6,6 +6,7 @@ using System.Reflection;
 
 namespace SAIB.Cbor.Serialization.Converters.Providers
 {
+    /// <summary>Provides converters for value tuples of 2 to 8 items.</summary>
     [RequiresUnreferencedCode(TrimMessages.Mapping)]
     [RequiresDynamicCode(TrimMessages.MappingCode)]
     public class TupleConverterProvider : CborConverterProviderBase
@@ -22,6 +23,7 @@ namespace SAIB.Cbor.Serialization.Converters.Providers
             typeof(ValueTuple<,,,,,,,>)
         ]);
 
+        /// <inheritdoc />
         public override ICborConverter? GetConverter(Type type, CborOptions options)
         {
             if (type.IsGenericType && ValueTupleTypes.Contains(type.GetGenericTypeDefinition()))

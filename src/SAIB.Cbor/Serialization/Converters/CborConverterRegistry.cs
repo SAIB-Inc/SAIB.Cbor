@@ -6,12 +6,15 @@ using System.Linq;
 
 namespace SAIB.Cbor.Serialization.Converters
 {
+    /// <summary>Finds and caches the converter for each type, asking the registered converter providers.</summary>
     public class CborConverterRegistry
     {
         private readonly CborOptions _options;
         private readonly ConcurrentDictionary<Type, ICborConverter> _converters = new ConcurrentDictionary<Type, ICborConverter>();
         private readonly ConcurrentStack<ICborConverterProvider> _providers = new ConcurrentStack<ICborConverterProvider>();
 
+        /// <summary>Creates the registry with the default converter providers.</summary>
+        /// <param name="options">The options the converters are created for.</param>
         [RequiresUnreferencedCode(TrimMessages.Mapping)]
         [RequiresDynamicCode(TrimMessages.MappingCode)]
         public CborConverterRegistry(CborOptions options)
@@ -81,6 +84,7 @@ namespace SAIB.Cbor.Serialization.Converters
             _providers.Push(converterProvider);
         }
 
+        /// <summary>Removes every cached converter, so that converters are looked up again.</summary>
         public void Reset()
         {
             _converters.Clear();

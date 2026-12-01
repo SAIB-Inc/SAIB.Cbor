@@ -11,24 +11,58 @@ using System.Text;
 
 namespace SAIB.Cbor.Serialization.Converters
 {
+    /// <summary>Reads and writes objects member by member, without a static type.</summary>
     public interface IObjectConverter
     {
+        /// <summary>Reads the value of a member found by name and sets it on an object; an unmatched name is handled as the options say.</summary>
+        /// <param name="reader">The reader positioned at the value.</param>
+        /// <param name="obj">The object whose member is set.</param>
+        /// <param name="memberName">The name of the member, as UTF-8 bytes.</param>
+        /// <param name="readMembers">The set that collects the members read, or null.</param>
         void ReadValue(ref CborReader reader, object obj, ReadOnlySpan<byte> memberName, HashSet<IMemberConverter> readMembers);
+        /// <summary>Reads the value of a member found by index and sets it on an object; an unmatched index is handled as the options say.</summary>
+        /// <param name="reader">The reader positioned at the value.</param>
+        /// <param name="obj">The object whose member is set.</param>
+        /// <param name="memberIndex">The index of the member.</param>
+        /// <param name="readMembers">The set that collects the members read, or null.</param>
         void ReadValue(ref CborReader reader, object obj, int memberIndex, HashSet<IMemberConverter> readMembers);
+        /// <summary>Reads the value of a member found by name without setting it.</summary>
+        /// <param name="reader">The reader positioned at the value.</param>
+        /// <param name="memberName">The name of the member, as UTF-8 bytes.</param>
+        /// <param name="readMembers">The set that collects the members read, or null.</param>
+        /// <param name="value">The value read, when the member was found.</param>
+        /// <returns>True when the member was found.</returns>
         bool ReadValue(ref CborReader reader, ReadOnlySpan<byte> memberName, HashSet<IMemberConverter> readMembers, [MaybeNullWhen(false)] out object value);
+        /// <summary>Reads the value of a member found by index without setting it.</summary>
+        /// <param name="reader">The reader positioned at the value.</param>
+        /// <param name="memberIndex">The index of the member.</param>
+        /// <param name="readMembers">The set that collects the members read, or null.</param>
+        /// <param name="value">The value read, when the member was found.</param>
+        /// <returns>True when the member was found.</returns>
         bool ReadValue(ref CborReader reader, int memberIndex, HashSet<IMemberConverter> readMembers, [MaybeNullWhen(false)] out object value);
+        /// <summary>The converters of the members that are written, in order.</summary>
         IReadOnlyList<IMemberConverter> MemberConvertersForWrite { get; }
+        /// <summary>The converters of the members that are read, found by name.</summary>
         ByteBufferDictionary<IMemberConverter> MemberConvertersForRead { get; }
+        /// <summary>The converters of the members that are read, found by index.</summary>
         Dictionary<int, IMemberConverter> MemberConvertersForReadByIndex { get; }
+        /// <summary>The converters of the members that must be present when reading.</summary>
         IReadOnlyList<IMemberConverter> RequiredMemberConvertersForRead { get; }
+        /// <summary>The mapping that describes the object.</summary>
         IObjectMapping ObjectMapping { get; }
     }
 
+    /// <summary>Reads and writes objects of type T member by member, and can create an instance of T.</summary>
+    /// <typeparam name="T">The type of the objects.</typeparam>
     public interface IObjectConverter<out T> : IObjectConverter
     {
+        /// <summary>Creates a new instance of the object type.</summary>
+        /// <returns>The new instance.</returns>
         T CreateInstance();
     }
 
+    /// <summary>Converts an object to and from a CBOR map or array, as its object mapping describes.</summary>
+    /// <typeparam name="T">The type of the objects.</typeparam>
     public class ObjectConverter<T> :
         CborConverterBase<T>,
         IObjectConverter<T>,
@@ -37,29 +71,45 @@ namespace SAIB.Cbor.Serialization.Converters
         ICborArrayReader<ObjectConverter<T>.ReaderContext>,
         ICborArrayWriter<ObjectConverter<T>.WriterContext>
     {
+        /// <summary>The state kept while an object is read.</summary>
         public struct ReaderContext
         {
+            /// <summary>The object being read.</summary>
             public T obj;
+            /// <summary>The converter of the actual type of the object.</summary>
             public IObjectConverter<T> converter;
+            /// <summary>The values of the creator parameters read so far, by name.</summary>
             public Dictionary<RawString, object>? creatorValues;
+            /// <summary>The values of the other members read so far, by name; they are set once the object is created.</summary>
             public Dictionary<RawString, object>? regularValues;
+            /// <summary>The values of the creator parameters read so far, by index.</summary>
             public Dictionary<int, object>? creatorValuesByIndex;
+            /// <summary>The values of the other members read so far, by index; they are set once the object is created.</summary>
             public Dictionary<int, object>? regularValuesByIndex;
+            /// <summary>The members read so far, kept when some members are required.</summary>
             public HashSet<IMemberConverter>? readMembers;
+            /// <summary>The index of the next member to read.</summary>
             public int memberIndex;
         }
 
+        /// <summary>The state kept while an object is written.</summary>
         public struct WriterContext
         {
+            /// <summary>The options in use.</summary>
             public CborOptions options;
+            /// <summary>The object being written.</summary>
             public T obj;
+            /// <summary>The index of the next member to write.</summary>
             public int memberIndex;
+            /// <summary>The converter of the actual type of the object.</summary>
             public IObjectConverter objectConverter;
+            /// <summary>The length mode used to write the object.</summary>
             public LengthMode lengthMode;
         }
 
         private readonly ByteBufferDictionary<IMemberConverter> _memberConvertersForRead = new ByteBufferDictionary<IMemberConverter>();
         private readonly Dictionary<int, IMemberConverter> _memberConvertersForReadByIndex = new();
+        /// <summary>The converters of the members that must be present when reading.</summary>
         public List<IMemberConverter> _requiredMemberConvertersForRead = new List<IMemberConverter>();
         private readonly List<IMemberConverter> _memberConvertersForWrite;
         private readonly CborOptions _options;
@@ -70,12 +120,19 @@ namespace SAIB.Cbor.Serialization.Converters
         private readonly bool _isStruct;
         private readonly IDiscriminatorConvention? _discriminatorConvention;
 
+        /// <inheritdoc />
         public IReadOnlyList<IMemberConverter> MemberConvertersForWrite => _memberConvertersForWrite;
+        /// <inheritdoc />
         public ByteBufferDictionary<IMemberConverter> MemberConvertersForRead => _memberConvertersForRead;
+        /// <inheritdoc />
         public Dictionary<int, IMemberConverter> MemberConvertersForReadByIndex => _memberConvertersForReadByIndex;
+        /// <inheritdoc />
         public IReadOnlyList<IMemberConverter> RequiredMemberConvertersForRead => _requiredMemberConvertersForRead;
+        /// <inheritdoc />
         public IObjectMapping ObjectMapping => _objectMapping;
 
+        /// <summary>Creates the converter, finds the object mapping of T and builds the converters of its members.</summary>
+        /// <param name="options">The options in use.</param>
         [RequiresUnreferencedCode(TrimMessages.Mapping)]
         public ObjectConverter(CborOptions options)
         {
@@ -154,6 +211,7 @@ namespace SAIB.Cbor.Serialization.Converters
             _discriminatorConvention = _registry.DiscriminatorConventionRegistry.GetConvention(typeof(T));
         }
 
+        /// <inheritdoc />
         public T CreateInstance()
         {
             if (_isInterfaceOrAbstract || _constructor == null)
@@ -164,6 +222,7 @@ namespace SAIB.Cbor.Serialization.Converters
             return _constructor();
         }
 
+        /// <inheritdoc />
         public override T Read(ref CborReader reader)
         {
             if (reader.ReadNull())
@@ -274,6 +333,7 @@ namespace SAIB.Cbor.Serialization.Converters
             return context.obj;
         }
 
+        /// <inheritdoc />
         public void ReadValue(ref CborReader reader, object obj, ReadOnlySpan<byte> memberName, HashSet<IMemberConverter> readMembers)
         {
             T value = (T)obj;
@@ -292,6 +352,7 @@ namespace SAIB.Cbor.Serialization.Converters
                 memberConverter.Read(ref reader, value);
             }
         }
+        /// <inheritdoc />
         public void ReadValue(ref CborReader reader, object obj, int memberIndex, HashSet<IMemberConverter> readMembers)
         {
             T value = (T)obj;
@@ -311,6 +372,7 @@ namespace SAIB.Cbor.Serialization.Converters
             }
         }
 
+        /// <inheritdoc />
         public bool ReadValue(ref CborReader reader, ReadOnlySpan<byte> memberName, HashSet<IMemberConverter> readMembers, [MaybeNullWhen(false)] out object value)
         {
             if (!_memberConvertersForRead.TryGetValue(memberName, out IMemberConverter? memberConverter))
@@ -331,6 +393,7 @@ namespace SAIB.Cbor.Serialization.Converters
             }
         }
 
+        /// <inheritdoc />
         public bool ReadValue(ref CborReader reader, int memberIndex, HashSet<IMemberConverter> readMembers, [MaybeNullWhen(false)] out object value)
         {
             if (!_memberConvertersForReadByIndex.TryGetValue(memberIndex, out IMemberConverter? memberConverter))
@@ -351,6 +414,7 @@ namespace SAIB.Cbor.Serialization.Converters
             }
         }
 
+        /// <inheritdoc />
         public override void Write(ref CborWriter writer, T value, LengthMode lengthMode)
         {
             if (value == null)

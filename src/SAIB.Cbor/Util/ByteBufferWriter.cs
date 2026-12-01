@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 
 namespace SAIB.Cbor.Util
 {
+    /// <summary>A buffer writer over a pooled array that grows as needed; dispose it to return the array to the pool.</summary>
     public class ByteBufferWriter : IBufferWriter<byte>, IDisposable
     {
         private readonly byte[] _emptyBuffer = Array.Empty<byte>();
@@ -16,16 +17,21 @@ namespace SAIB.Cbor.Util
 
         private const int DefaultInitialBufferSize = 256;
 
+        /// <summary>The size of the current buffer, in bytes.</summary>
         public int Capacity => _buffer.Length;
+        /// <summary>The number of bytes that can still be written without growing the buffer.</summary>
         public int FreeCapacity => _buffer.Length - _size;
+        /// <summary>The bytes written so far.</summary>
         public ReadOnlySpan<byte> WrittenSpan => _buffer.AsSpan(0, _size);
 
+        /// <summary>Creates an empty writer; the buffer is rented on the first write.</summary>
         public ByteBufferWriter()
         {
             _buffer = _emptyBuffer;
             _size = 0;
         }
 
+        /// <inheritdoc />
         public void Dispose()
         {
             GC.SuppressFinalize(this);
@@ -37,6 +43,7 @@ namespace SAIB.Cbor.Util
             _size = 0;
         }
 
+        /// <inheritdoc />
         public void Advance(int count)
         {
             if (count < 0)
@@ -48,6 +55,7 @@ namespace SAIB.Cbor.Util
             _size += count;
         }
 
+        /// <inheritdoc />
         public Memory<byte> GetMemory(int sizeHint = 0)
         {
             CheckAndResizeBuffer(sizeHint);
@@ -55,6 +63,7 @@ namespace SAIB.Cbor.Util
             return _buffer.AsMemory(_size);
         }
 
+        /// <inheritdoc />
         public Span<byte> GetSpan(int sizeHint = 0)
         {
             CheckAndResizeBuffer(sizeHint);
@@ -96,6 +105,10 @@ namespace SAIB.Cbor.Util
             Debug.Assert(FreeCapacity > 0 && FreeCapacity >= sizeHint);
         }
 
+        /// <summary>Writes the bytes written so far to a stream.</summary>
+        /// <param name="stream">The stream to write to.</param>
+        /// <param name="token">The token to cancel the write.</param>
+        /// <returns>A task that completes when the bytes have been written.</returns>
         public Task CopyToAsync(Stream stream, CancellationToken token = default)
         {
             return stream.WriteAsync(_buffer, 0, _size, token);

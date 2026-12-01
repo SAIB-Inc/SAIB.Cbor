@@ -13,6 +13,7 @@ using CborPair = System.Collections.Generic.KeyValuePair<SAIB.Cbor.ObjectModel.C
 
 namespace SAIB.Cbor.ObjectModel
 {
+    /// <summary>A CBOR map: a dictionary of data items that can also be read and written as a dynamic object.</summary>
     [RequiresDynamicCode(TrimMessages.DynamicObject)]
     public class CborObject :
         CborValue,
@@ -22,33 +23,47 @@ namespace SAIB.Cbor.ObjectModel
     {
         private readonly Dictionary<CborValue, CborValue> _pairs;
 
+        /// <inheritdoc />
         public override CborValueType Type => CborValueType.Object;
+        /// <inheritdoc />
         public ICollection<CborValue> Keys => _pairs.Keys;
+        /// <inheritdoc />
         public ICollection<CborValue> Values => _pairs.Values;
+        /// <inheritdoc />
         public int Count => _pairs.Count;
+        /// <inheritdoc />
         public bool IsReadOnly => false;
 
+        /// <summary>Creates an empty map.</summary>
         public CborObject()
         {
             _pairs = new Dictionary<CborValue, CborValue>();
         }
 
+        /// <summary>Creates a map holding the given pairs.</summary>
+        /// <param name="pairs">The pairs of the map, copied as given.</param>
         public CborObject(IDictionary<CborValue, CborValue> pairs)
         {
             _pairs = new Dictionary<CborValue, CborValue>(pairs);
         }
 
+        /// <summary>Converts a dictionary to a CBOR map.</summary>
+        /// <param name="pairs">The pairs of the map.</param>
+        /// <returns>The new CBOR map.</returns>
         public static implicit operator CborObject(Dictionary<CborValue, CborValue> pairs)
         {
             return new CborObject(pairs);
         }
 
+        /// <summary>The value stored under the given name; a null value is stored as CBOR null.</summary>
+        /// <param name="name">The key of the pair.</param>
         public CborValue this[CborValue name]
         {
             get => _pairs[name];
             set => _pairs[name] = value ?? Null;
         }
 
+        /// <inheritdoc />
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder("{");
@@ -72,6 +87,7 @@ namespace SAIB.Cbor.ObjectModel
             return sb.ToString();
         }
 
+        /// <inheritdoc />
         public override int CompareTo(CborValue? other)
         {
             if (other == null)
@@ -87,6 +103,7 @@ namespace SAIB.Cbor.ObjectModel
             return CompareTypeTo(other);
         }
 
+        /// <inheritdoc />
         public int CompareTo(CborObject? other)
         {
             if (other == null)
@@ -113,11 +130,13 @@ namespace SAIB.Cbor.ObjectModel
             }
         }
 
+        /// <inheritdoc />
         public bool Equals(CborObject? other)
         {
             return other != null && _pairs.SequenceEqual(other._pairs);
         }
 
+        /// <inheritdoc />
         public override bool Equals(object? obj)
         {
             if (obj == null || !(obj is CborObject value))
@@ -128,6 +147,7 @@ namespace SAIB.Cbor.ObjectModel
             return Equals(value);
         }
 
+        /// <inheritdoc />
         public override int GetHashCode()
         {
             int hash = 17;
@@ -142,21 +162,25 @@ namespace SAIB.Cbor.ObjectModel
             return hash;
         }
 
+        /// <inheritdoc />
         public void Add(CborValue key, CborValue value)
         {
             _pairs.Add(key, value ?? Null);
         }
 
+        /// <inheritdoc />
         public bool ContainsKey(CborValue key)
         {
             return _pairs.ContainsKey(key);
         }
 
+        /// <inheritdoc />
         public bool Remove(CborValue key)
         {
             return _pairs.Remove(key);
         }
 
+        /// <inheritdoc />
         public bool TryGetValue(CborValue key, [NotNullWhen(true)] out CborValue? value)
         {
             if (!_pairs.TryGetValue(key, out CborValue? result))
@@ -169,32 +193,38 @@ namespace SAIB.Cbor.ObjectModel
             return true;
         }
 
+        /// <inheritdoc />
         public void Add(CborPair pair)
         {
             ((ICollection<CborPair>)_pairs)
                 .Add(pair.Value != null ? pair : new CborPair(pair.Key, Null));
         }
 
+        /// <inheritdoc />
         public void Clear()
         {
             _pairs.Clear();
         }
 
+        /// <inheritdoc />
         public bool Contains(CborPair pair)
         {
             return ((ICollection<CborPair>)_pairs).Contains(pair);
         }
 
+        /// <inheritdoc />
         public void CopyTo(CborPair[] array, int arrayIndex)
         {
             ((ICollection<CborPair>)_pairs).CopyTo(array, arrayIndex);
         }
 
+        /// <inheritdoc />
         public bool Remove(CborPair pair)
         {
             return ((ICollection<CborPair>)_pairs).Remove(pair);
         }
 
+        /// <inheritdoc />
         public IEnumerator<CborPair> GetEnumerator()
         {
             return _pairs.GetEnumerator();
@@ -205,6 +235,11 @@ namespace SAIB.Cbor.ObjectModel
             return ((IEnumerable)_pairs).GetEnumerator();
         }
 
+        /// <summary>Creates a CBOR map from an object by writing it with its converter and reading the result back.</summary>
+        /// <typeparam name="T">The type of the object.</typeparam>
+        /// <param name="obj">The object to convert.</param>
+        /// <param name="options">The options to use, or null for <see cref="CborOptions.Default"/>.</param>
+        /// <returns>The CBOR map for the object.</returns>
         [RequiresUnreferencedCode(TrimMessages.Mapping)]
         public static CborObject FromObject<T>(T obj, CborOptions? options = null)
         {
@@ -220,6 +255,10 @@ namespace SAIB.Cbor.ObjectModel
             return cborObjectConverter.Read(ref reader);
         }
 
+        /// <summary>Converts the map to an object of type T by writing it and reading it back with the converter of T.</summary>
+        /// <typeparam name="T">The type of the object to create.</typeparam>
+        /// <param name="options">The options to use, or null for <see cref="CborOptions.Default"/>.</param>
+        /// <returns>The object read from the map.</returns>
         [RequiresUnreferencedCode(TrimMessages.Mapping)]
         public T ToObject<T>(CborOptions? options = null)
         {
@@ -235,6 +274,7 @@ namespace SAIB.Cbor.ObjectModel
             return objectConverter.Read(ref reader);
         }
 
+        /// <inheritdoc />
         public override bool TryGetMember(GetMemberBinder binder, [MaybeNullWhen(false)] out object? result)
         {
             if (!TryGetValue(binder.Name, out CborValue? value))
@@ -246,6 +286,7 @@ namespace SAIB.Cbor.ObjectModel
             return true;
         }
 
+        /// <inheritdoc />
         public override bool TrySetMember(SetMemberBinder binder, object? value)
         {
             if (value == null)

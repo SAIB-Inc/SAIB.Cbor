@@ -5,6 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace SAIB.Cbor.Serialization.Converters
 {
+    /// <summary>Converts <see cref="CborValue"/> items to and from CBOR; a semantic tag that is read is kept in <see cref="CborValue.SemanticTag"/> but is not written.</summary>
     [RequiresDynamicCode(TrimMessages.DynamicObject)]
     public class CborValueConverter :
         CborConverterBase<CborValue>,
@@ -15,37 +16,54 @@ namespace SAIB.Cbor.Serialization.Converters
         ICborArrayReader<CborValueConverter.ArrayReaderContext>,
         ICborArrayWriter<CborValueConverter.ArrayWriterContext>
     {
+        /// <summary>The state kept while a map is read.</summary>
         public struct MapReaderContext
         {
+            /// <summary>The map that receives the pairs read.</summary>
             public CborObject obj;
         }
 
+        /// <summary>The state kept while a map is written.</summary>
         public struct MapWriterContext
         {
+            /// <summary>The map to write.</summary>
             public CborObject obj;
+            /// <summary>The enumerator over the pairs to write.</summary>
             public IEnumerator<KeyValuePair<CborValue, CborValue>> enumerator;
+            /// <summary>The length mode used to write the map.</summary>
             public LengthMode lengthMode;
         }
 
+        /// <summary>The state kept while an array is read.</summary>
         public struct ArrayReaderContext
         {
+            /// <summary>The array that receives the items read.</summary>
             public CborArray array;
         }
 
+        /// <summary>The state kept while an array is written.</summary>
         public struct ArrayWriterContext
         {
+            /// <summary>The array to write.</summary>
             public CborArray array;
+            /// <summary>The index of the next item to write.</summary>
             public int index;
+            /// <summary>The length mode used to write the array.</summary>
             public LengthMode lengthMode;
         }
 
         private readonly CborOptions _options;
 
+        /// <summary>Creates the converter.</summary>
+        /// <param name="options">The options used to write the data items.</param>
         public CborValueConverter(CborOptions options)
         {
             _options = options;
         }
 
+        /// <summary>Reads a data item of any type, and keeps its semantic tag when it has one.</summary>
+        /// <param name="reader">The reader positioned at the data item.</param>
+        /// <returns>The data item read.</returns>
         public override CborValue Read(ref CborReader reader)
         {
             bool hasSemanticTag = reader.TryReadSemanticTag(out ulong semanticTag);
@@ -102,6 +120,10 @@ namespace SAIB.Cbor.Serialization.Converters
             }
         }
 
+        /// <summary>Writes a data item according to its type.</summary>
+        /// <param name="writer">The writer to write to.</param>
+        /// <param name="value">The data item to write.</param>
+        /// <param name="lengthMode">The length mode for arrays and maps.</param>
         public override void Write(ref CborWriter writer, CborValue value, LengthMode lengthMode)
         {
             switch (value.Type)

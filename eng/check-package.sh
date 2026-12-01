@@ -36,6 +36,7 @@ c_repository() { [ "$(nus repository type)" = Git ] && [ "$(nus repository url)"
 c_projectUrl() { [ "$(nus projectUrl)" = "$URL" ]; }
 c_releaseNotes() { [[ "$(nus releaseNotes)" == */releases/tag/$P ]]; }
 c_dll() { grep -qx lib/net11.0/SAIB.Cbor.dll <<< "$FILES"; }
+c_xmldoc() { grep -qx lib/net11.0/SAIB.Cbor.xml <<< "$FILES"; }
 c_snupkg() { [ -f "$SYM" ] && zlist "$SYM" | grep -qx lib/net11.0/SAIB.Cbor.pdb; }
 c_pdbcheck() { [ -f "$SYM" ] && zget "$PKG" "$T/x" lib/net11.0/SAIB.Cbor.dll && zget "$SYM" "$T/x" lib/net11.0/SAIB.Cbor.pdb && [ -f "$T/x/lib/net11.0/SAIB.Cbor.dll" ] && [ -f "$T/x/lib/net11.0/SAIB.Cbor.pdb" ] && dotnet run eng/pdbcheck.cs -- "$T/x/lib/net11.0/SAIB.Cbor.dll" "$T/x/lib/net11.0/SAIB.Cbor.pdb"; }
 c_apicompat() {
@@ -59,5 +60,5 @@ c_suppressions() {
   [ "$n" -gt 0 ] && [ "$covered" -eq "$n" ]
 }
 
-for c in id version license readme repository projectUrl releaseNotes dll snupkg pdbcheck apicompat suppressions; do chk "$c"; done
+for c in id version license readme repository projectUrl releaseNotes dll xmldoc snupkg pdbcheck apicompat suppressions; do chk "$c"; done
 exit "$FAILED"

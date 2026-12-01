@@ -8,6 +8,8 @@ using System.Text;
 
 namespace SAIB.Cbor.Serialization.Converters
 {
+    /// <summary>Converts an enum to and from CBOR, as its integer value or as its name.</summary>
+    /// <typeparam name="T">The enum type.</typeparam>
     public class EnumConverter<T> : CborConverterBase<T> where T : struct
     {
         private readonly ByteBufferDictionary<T> names2Values = new ByteBufferDictionary<T>();
@@ -15,6 +17,8 @@ namespace SAIB.Cbor.Serialization.Converters
 
         private readonly CborOptions _options;
 
+        /// <summary>Creates the converter and collects the names and values of the enum.</summary>
+        /// <param name="options">The options that choose between names and integers when writing.</param>
         [RequiresDynamicCode(TrimMessages.MappingCode)]
         public EnumConverter(CborOptions options)
         {
@@ -35,6 +39,9 @@ namespace SAIB.Cbor.Serialization.Converters
             }
         }
 
+        /// <summary>Reads an enum from an integer or from a text string holding a name.</summary>
+        /// <param name="reader">The reader positioned at the value.</param>
+        /// <returns>The enum value read.</returns>
         public override T Read(ref CborReader reader)
         {
             switch (reader.GetCurrentDataItemType())
@@ -51,6 +58,9 @@ namespace SAIB.Cbor.Serialization.Converters
             }
         }
 
+        /// <summary>Reads an enum from a text string holding the name of a value.</summary>
+        /// <param name="reader">The reader positioned at the text string.</param>
+        /// <returns>The enum value read.</returns>
         public T ReadString(ref CborReader reader)
         {
             ReadOnlySpan<byte> rawName = reader.ReadRawString();
@@ -62,12 +72,18 @@ namespace SAIB.Cbor.Serialization.Converters
             return enumValue;
         }
 
+        /// <summary>Reads an enum from an integer.</summary>
+        /// <param name="reader">The reader positioned at the integer.</param>
+        /// <returns>The enum value read.</returns>
         public T ReadInt32(ref CborReader reader)
         {
             int value = (int)reader.ReadInt64();
             return Unsafe.As<int, T>(ref value);
         }
 
+        /// <summary>Writes an enum as a name or as an integer, as the enum format of the options says.</summary>
+        /// <param name="writer">The writer to write to.</param>
+        /// <param name="value">The value to write.</param>
         public override void Write(ref CborWriter writer, T value)
         {
             if (_options.EnumFormat == ValueFormat.WriteToString)
@@ -80,6 +96,9 @@ namespace SAIB.Cbor.Serialization.Converters
             }
         }
 
+        /// <summary>Writes an enum value as its name, or as an integer when the value has no name.</summary>
+        /// <param name="writer">The writer to write to.</param>
+        /// <param name="value">The value to write.</param>
         public void WriteString(ref CborWriter writer, T value)
         {
             if (values2Names.TryGetValue(value, out ReadOnlyMemory<byte> name))
@@ -92,6 +111,9 @@ namespace SAIB.Cbor.Serialization.Converters
             }
         }
 
+        /// <summary>Writes an enum value as an integer.</summary>
+        /// <param name="writer">The writer to write to.</param>
+        /// <param name="value">The value to write.</param>
         public void WriteInt32(ref CborWriter writer, T value)
         {
             writer.WriteInt64(Unsafe.As<T, int>(ref value));
